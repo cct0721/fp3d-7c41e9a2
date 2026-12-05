@@ -183,6 +183,7 @@ var STEPS=[
   {id:'inv',l:'投資（股票、基金、ETF、投資型保單）',u:'萬',s:10,min:0,max:100000,def:200},
   {id:'dvp',live:1,l:'其中：配息基金的本金（已包含在上面「投資」裡）',u:'萬',s:10,min:0,max:100000,def:0,h:'白話：配息基金每月配的錢，已經算成收入了，所以它的本金不再用投資報酬率去成長，也不拿來提領，只放著收配息。沒有配息基金就填 0。'},
   {id:'house',l:'不動產（市值）',u:'萬',s:50,min:0,max:100000,def:1800,h:'自住房屋也填，但退休試算不會拿來花。'},
+  {id:'oas',l:'其他資產（黃金、珠寶古董、藝術品、股權、專利商標）',u:'萬',s:10,min:0,max:100000,def:0,h:'白話：除了現金、投資、房子以外，值錢但不好馬上賣的東西，估個現在可賣的價格，合計填入。沒有就填 0。處理方式：算進總資產、淨資產、負債占資產、資產圓餅和健康分數；但不算進「退休夠不夠用」的可動用資金，因為不易變現、也不賺固定報酬。'},
   {id:'debt',l:'貸款餘額（房貸、車貸、信貸合計）',u:'萬',s:10,min:0,max:100000,def:500,h:'目前還沒還的本金。沒有貸款就填 0。'},
   {id:'lm',l:'貸款剩餘期數',u:'月',s:12,min:0,max:480,def:288,h:'剩幾個月就填幾個月，例如還有 20 年＝240。'},
   {id:'pay',l:'每月還款金額',u:'元',s:1000,min:0,max:1000000,def:22000,h:'每月實際繳的本息合計，系統會用這三個數字反推貸款利率。'}]},
@@ -340,8 +341,8 @@ function sim(o){var age=num('age'),ret=o.ret,life=Math.max(num('life'),ret+1),cp
 function calc(){
  var R={};var age=num('age'),ret=Math.max(num('ret'),age),life=Math.max(num('life'),ret+1);
  var inc=incT(),exp=num('exp'),pay=num('pay');
- var cash=num('cash'),inv=num('inv'),house=num('house'),debt=num('debt');
- var assets=cash+inv+house+num('inv')*0;R.assets=cash+inv+house;R.debt=debt;R.net=R.assets-debt;R.liquid=cash+inv;
+ var cash=num('cash'),inv=num('inv'),house=num('house'),oas=num('oas'),debt=num('debt');
+ var assets=cash+inv+house+num('inv')*0;R.assets=cash+inv+house+oas;R.debt=debt;R.net=R.assets-debt;R.liquid=cash+inv;
  // 1 緊急預備金
  var outgo=exp+pay;R.emMonths=outgo>0?cash*10000/outgo:0;
  var sEm=clamp(R.emMonths/6*100,0,100);
@@ -486,7 +487,7 @@ function drawReport(){
  h+='</div><div style="height:14px"></div>';
  h+='<div class="card"><h2>💸 每月的錢都去哪了</h2><div class="lead">每月收入 '+fmt(incT())+' 元'+(passMon()>0?'（工作 '+fmt(num('inc'))+'＋儲蓄險還本金 '+fmt(num('enw')/12)+'＋配息 '+fmt(num('dvm'))+'）':'')+'</div>'+budgetBar(R)+'</div>';
  // assets donut
- var parts=[{n:'現金存款',v:num('cash'),c:'#14b8a6'},{n:'投資',v:num('inv'),c:'#3b82f6'},{n:'不動產',v:num('house'),c:'#f59e0b'}];
+ var parts=[{n:'現金存款',v:num('cash'),c:'#14b8a6'},{n:'投資',v:num('inv'),c:'#3b82f6'},{n:'不動產',v:num('house'),c:'#f59e0b'}];if(num('oas')>0)parts.push({n:'其他資產',v:num('oas'),c:'#8b5cf6'});
  var aTot=0;parts.forEach(function(p){aTot+=p.v});var ratio=aTot>0?R.debt/aTot*100:0;
  h+='<div class="card"><h2>🧩 資產與負債的比例</h2><div class="lead">資產 '+wan(aTot)+'、負債 '+wan(R.debt)+'，<b>負債占資產 '+fmt(ratio,1)+'%</b>。圓餅只比較兩者的大小。</div>'
  +pie3d([['資產',aTot,'#14b8a6'],['負債',R.debt,'#ef4444']],wan,1)
@@ -548,18 +549,22 @@ function gapChart(R){var h='';gapRows(R).forEach(function(g){var p=g.need>0?clam
  +'<div style="font-size:14px;color:var(--sub)">已有 '+wan(g.have)+'　／　需要 '+wan(g.need)+'（'+fmt(p*100,0)+'%）</div></div>'});
  return h}
 
-function pie3d(segs,fm,nop){fm=fm||function(v){return fmt(v)+' 元'};var W=560,H=290,cx=280,cy=118,rx=128,ry=76,D=30,sum=0;segs.forEach(function(x){sum+=x[1]});if(sum<=0)return '';
+function pie3d(segs,fm,nop){fm=fm||function(v){return fmt(v)+' 元'};var W=640,H=290,cx=320,cy=118,rx=128,ry=76,D=30,sum=0;segs.forEach(function(x){sum+=x[1]});if(sum<=0)return '';
  function P(a,dy){return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)+(dy||0)]}
- var side='',top='',lab='',a=-Math.PI/2;
+ var side='',top='',lab='',a=-Math.PI/2,recs=[];
  segs.forEach(function(x){if(x[1]<=0)return;var f=x[1]/sum,a1=a+f*2*Math.PI,col=x[2];
   var st=Math.max(2,Math.ceil(f*90)),i;
   for(i=0;i<st;i++){var u=a+(a1-a)*i/st,v=a+(a1-a)*(i+1)/st,m=((u+v)/2%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
    if(m>0&&m<Math.PI){var p=P(u),q=P(v),p2=P(u,D),q2=P(v,D);side+='<path d="M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+'L'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'L'+q2[0].toFixed(1)+' '+q2[1].toFixed(1)+'L'+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+'Z" fill="'+shade(col,-0.35)+'" stroke="'+shade(col,-0.35)+'" stroke-width=".6"/>'}}
   var s0=P(a),s1=P(a1),big=(a1-a)>Math.PI?1:0;
   top+=(f>=0.9999?'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+col+'"/>':'<path d="M'+cx+' '+cy+'L'+s0[0].toFixed(1)+' '+s0[1].toFixed(1)+'A'+rx+' '+ry+' 0 '+big+' 1 '+s1[0].toFixed(1)+' '+s1[1].toFixed(1)+'Z" fill="'+col+'" stroke="#fff" stroke-width="2"/>');
-  var mid=(a+a1)/2,lx=cx+(rx+14)*Math.cos(mid),ly=cy+(ry+16)*Math.sin(mid)+(Math.sin(mid)>0?D+6:-4),right=Math.cos(mid)>=0;
-  lab+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+(Math.abs(Math.cos(mid))<0.15?'middle':right?'start':'end')+'" font-size="19" font-weight="800" fill="#1f2a44">'+x[0]+'</text><text x="'+lx.toFixed(1)+'" y="'+(ly+21).toFixed(1)+'" text-anchor="'+(Math.abs(Math.cos(mid))<0.15?'middle':right?'start':'end')+'" font-size="17" font-weight="700" fill="#475569">'+fm(x[1])+(nop?'':'・'+fmt(x[1]/sum*100,0)+'%')+'</text>';
+  var mid=(a+a1)/2;recs.push({mid:mid,n:x[0],t:fm(x[1])+(nop?'':'・'+fmt(x[1]/sum*100,0)+'%'),r:Math.cos(mid)>=0,iy:cy+(ry+22)*Math.sin(mid)+(Math.sin(mid)>0?D:0)});
   a=a1});
+ [true,false].forEach(function(R){var L=recs.filter(function(q){return q.r===R}).sort(function(p1,p2){return p1.iy-p2.iy}),prev=-99;
+  L.forEach(function(q){var y=Math.max(q.iy,prev+46,22);q.y=y;prev=y});
+  var over=prev-(H-30);if(over>0){L.forEach(function(q){q.y-=over});for(var k=1;k<L.length;k++)if(L[k].y<L[k-1].y+46)L[k].y=L[k-1].y+46}
+  L.forEach(function(q){var lx=cx+(R?1:-1)*(rx+26),an=R?'start':'end',pp=P(q.mid,Math.sin(q.mid)>0?D*0.5:0);
+   lab+='<polyline points="'+pp[0].toFixed(1)+','+pp[1].toFixed(1)+' '+(lx+(R?-6:6)).toFixed(1)+','+(q.y-6).toFixed(1)+'" fill="none" stroke="#94a3b8" stroke-width="1.5"/><text x="'+lx.toFixed(1)+'" y="'+q.y.toFixed(1)+'" text-anchor="'+an+'" font-size="19" font-weight="800" fill="#1f2a44">'+q.n+'</text><text x="'+lx.toFixed(1)+'" y="'+(q.y+21).toFixed(1)+'" text-anchor="'+an+'" font-size="17" font-weight="700" fill="#475569">'+q.t+'</text>'})});
  return '<div class="pie" style="margin:0"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:760px;display:block;margin:0 auto" role="img" aria-label="每月收入分配立體圓餅圖"><ellipse cx="'+cx+'" cy="'+(cy+D+8)+'" rx="'+(rx+8)+'" ry="'+(ry+6)+'" fill="rgba(15,60,70,.18)"/><g style="filter:drop-shadow(0 6px 4px rgba(15,60,70,.2))">'+side+top+'</g>'+lab+'</svg></div>'}
 
 
@@ -585,6 +590,7 @@ function dimNote(R){var d={};R.dim.forEach(function(x){d[x.k]=x.s});var rows=[],
  return cmBox('白話評語',rows,verdict,vs,'分數 75 以上算好、50 到 74 要留意、50 以下優先改善。以上是依你輸入資料做的一般性判斷，不是特定商品建議。')}
 function retNote(R){var ach=R.ach*100,gap=Math.max(R.retNeed-R.balRet,0),rows=[],life=num('life'),a=ach>=100?'g':ach>=75?'o':'r';
  rows.push([a,'達成率 '+kc(a,fmt(ach,0)+'%'),'退休時需要約 '+wan(R.retNeed)+'，照目前計畫預估有 '+wan(R.balRet)+(gap>0?'，'+kc(a,'還差 '+wan(gap))+'。':'，'+kg('足夠')+'。')]);
+ if(num('oas')>0)rows.push(['o',ko('其他資產沒算進退休'),'你填的其他資產 '+wan(num('oas'))+'（黃金、珠寶、藝術品、股權等）不易變現，沒算進退休可動用資金；之後若打算賣掉來用，實際會比這裡算的更寬裕。']);
  if(R.late&&R.late.length){var G=R.gap,rt=RETA();
   rows.push([G?'o':'o',ko('領取時間比退休晚'),rt+' 歲退休，但 '+R.late.map(function(x){return x.nm+' '+kb(x.a+' 歲')+' 才開始領'}).join('、')+(G?'，中間 '+rt+' 到 '+(G.to-1)+' 歲共 '+kr(G.yrs+' 年')+'完全沒有退休金，要自己撐'+(passMonAt(RETA())>0?'（儲蓄險還本金與配息每月約 '+fmt(passMonAt(RETA()))+' 元仍會進來，已先扣掉）':'')+'。':'，先領到的只有一部分。')]);
   if(G){var okc=G.inv<=0.5;rows.push([okc?'g':'r',(okc?kg('現金夠撐空窗期'):kr('現金不夠撐空窗期')),'空窗期生活費要從現金拿出約 '+kc(okc?'g':'o',wan(G.cash))+'（含物價上漲），退休時現金約 '+wan(G.cashRet)+'。'+(okc?'現金足夠，不必動到投資。':'現金'+(G.cashOut?'約在 '+kr(G.cashOut+' 歲')+'用完，':'')+'不夠的約 '+kr(wan(G.inv))+'要動用投資（也會動到緊急預備金），請提早規劃。')])}}
@@ -742,7 +748,7 @@ function loanChart(R,L){
  var S=R.series,yrs=S?Math.min(Math.ceil(L.n/12),S.length-1):Math.ceil(L.n/12);if(yrs<1)yrs=1;
  var W=640,H=250,pl=48,pr=14,pt=14,pb=34,house=num('house');
  var P=[];for(var t=0;t<=yrs;t++){var db=0;if(t>=L.n/12)db=0;else{for(var i=0;i<L.pts.length;i++){if(L.pts[i].t>=t){db=L.pts[i].v;break}}}
-  var liq=S?S[Math.min(t,S.length-1)].v:0;P.push({t:t,debt:db/10000,asset:S?liq+house:0,net:S?liq+house-db/10000:0})}
+  var liq=S?S[Math.min(t,S.length-1)].v:0;P.push({t:t,debt:db/10000,asset:S?liq+house+num('oas'):0,net:S?liq+house+num('oas')-db/10000:0})}
  var mx=0;P.forEach(function(p){mx=Math.max(mx,p.asset,p.debt)});if(mx<=0)mx=1;
  function X(t){return pl+t/yrs*(W-pl-pr)}function Y(v){return pt+(1-v/mx)*(H-pt-pb)}
  function line(key,col,dash,w){var pts=P.map(function(p){return X(p.t).toFixed(1)+','+Y(p[key]).toFixed(1)}).join(' ');return '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="'+(w||3.5)+'"'+(dash?' stroke-dasharray="9 6"':'')+' stroke-linejoin="round"/>'}

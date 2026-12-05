@@ -386,7 +386,7 @@ function scene3d(id,towers,H,noctl){ // towers:[{parts:[{frac,col}],lab}]
  if(!noctl)h+='<div class="ctl"><button onclick="rot3(\''+id+'\',-25)" aria-label="向左轉">◀ 左轉</button><button onclick="rot3(\''+id+'\',0,1)" aria-label="回正">⟲ 回正</button><button onclick="rot3(\''+id+'\',25)" aria-label="向右轉">右轉 ▶</button></div>';
  h+='<div class="lbr">';towers.forEach(function(t){h+='<div style="width:'+(100/n).toFixed(2)+'%">'+t.lab+'</div>'});h+='</div>';
  return h}
-var SC3=['gap','ast','dim','inv'];
+var SC3=['gap','dim','inv'];
 function applyRot(){SC3.forEach(function(id){var e=document.getElementById('st_'+id);if(e)e.style.transform='rotateX('+RX+'deg) rotateY('+RY+'deg)'})}
 function rot3(id,d,reset){if(reset){RY=-28;RX=-22}else RY+=d;applyRot()}
 function bindDrag(id){var sc=document.getElementById('sc_'+id);if(!sc||sc._b)return;sc._b=1;var x0=null,y0=null,moved=false;
@@ -429,9 +429,13 @@ function drawReport(){
  h+='<div class="card"><h2>💸 每月的錢都去哪了</h2><div class="lead">每月收入 '+fmt(num('inc'))+' 元</div>'+budgetBar(R)+'</div>';
  // assets donut
  var parts=[{n:'現金存款',v:num('cash'),c:'#14b8a6'},{n:'投資',v:num('inv'),c:'#3b82f6'},{n:'不動產',v:num('house'),c:'#f59e0b'}];
- h+='<div class="card"><h2>🧩 資產長什麼樣子</h2><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:center">'+ast3d(R,parts)+'<div>';
- parts.forEach(function(p){h+='<div class="row"><span style="width:14px;height:14px;border-radius:4px;background:'+p.c+';flex:none"></span><span class="n" style="width:84px">'+p.n+'</span><span class="x" style="width:90px">'+wan(p.v)+'</span></div>'});
- h+='<div class="row"><span style="width:14px;flex:none"></span><span class="n" style="width:84px;color:#dc2626">負債</span><span class="x" style="width:90px;color:#dc2626">'+wan(R.debt)+'</span></div></div></div></div>';
+ var aTot=0;parts.forEach(function(p){aTot+=p.v});var ratio=aTot>0?R.debt/aTot*100:0;
+ h+='<div class="card"><h2>🧩 資產與負債的比例</h2><div class="lead">資產 '+wan(aTot)+'、負債 '+wan(R.debt)+'，<b>負債占資產 '+fmt(ratio,1)+'%</b>。圓餅只比較兩者的大小。</div>'
+ +pie3d([['資產',aTot,'#14b8a6'],['負債',R.debt,'#ef4444']],wan,1)
+ +'<div style="font-weight:900;font-size:17px;margin:6px 0 2px">資產裡面有什麼</div>'
+ +pie3d(parts.map(function(p){return [p.n,p.v,p.c]}),wan)+'<div style="margin-top:6px">';
+ parts.forEach(function(p){h+='<div class="row"><span style="width:14px;height:14px;border-radius:4px;background:'+p.c+';flex:none"></span><span class="n" style="width:84px">'+p.n+'</span><span class="x" style="width:90px">'+wan(p.v)+'</span><span class="x" style="width:60px">'+fmt(aTot>0?p.v/aTot*100:0,0)+'%</span></div>'});
+ h+='<div class="row"><span style="width:14px;flex:none"></span><span class="n" style="width:84px;color:#dc2626">負債</span><span class="x" style="width:90px;color:#dc2626">'+wan(R.debt)+'</span><span class="x" style="width:60px;color:#dc2626">'+fmt(ratio,0)+'%</span></div></div></div>';
  h+=futureCard(R);
  h+=loanCard(R);
  // retirement
@@ -486,7 +490,7 @@ function gapChart(R){var h='';gapRows(R).forEach(function(g){var p=g.need>0?clam
  +'<div style="font-size:14px;color:var(--sub)">已有 '+wan(g.have)+'　／　需要 '+wan(g.need)+'（'+fmt(p*100,0)+'%）</div></div>'});
  return h}
 
-function pie3d(segs){var W=440,H=260,cx=220,cy=104,rx=96,ry=58,D=24,sum=0;segs.forEach(function(x){sum+=x[1]});if(sum<=0)return '';
+function pie3d(segs,fm,nop){fm=fm||function(v){return fmt(v)+' 元'};var W=440,H=260,cx=220,cy=104,rx=96,ry=58,D=24,sum=0;segs.forEach(function(x){sum+=x[1]});if(sum<=0)return '';
  function P(a,dy){return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)+(dy||0)]}
  var side='',top='',lab='',a=-Math.PI/2;
  segs.forEach(function(x){if(x[1]<=0)return;var f=x[1]/sum,a1=a+f*2*Math.PI,col=x[2];
@@ -496,7 +500,7 @@ function pie3d(segs){var W=440,H=260,cx=220,cy=104,rx=96,ry=58,D=24,sum=0;segs.f
   var s0=P(a),s1=P(a1),big=(a1-a)>Math.PI?1:0;
   top+=(f>=0.9999?'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+col+'"/>':'<path d="M'+cx+' '+cy+'L'+s0[0].toFixed(1)+' '+s0[1].toFixed(1)+'A'+rx+' '+ry+' 0 '+big+' 1 '+s1[0].toFixed(1)+' '+s1[1].toFixed(1)+'Z" fill="'+col+'" stroke="#fff" stroke-width="2"/>');
   var mid=(a+a1)/2,lx=cx+(rx+14)*Math.cos(mid),ly=cy+(ry+16)*Math.sin(mid)+(Math.sin(mid)>0?D+6:-4),right=Math.cos(mid)>=0;
-  lab+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+(Math.abs(Math.cos(mid))<0.15?'middle':right?'start':'end')+'" font-size="16" font-weight="800" fill="#1f2a44">'+x[0]+'</text><text x="'+lx.toFixed(1)+'" y="'+(ly+17).toFixed(1)+'" text-anchor="'+(Math.abs(Math.cos(mid))<0.15?'middle':right?'start':'end')+'" font-size="14" font-weight="700" fill="#475569">'+fmt(x[1])+' 元・'+fmt(x[1]/sum*100,0)+'%</text>';
+  lab+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+(Math.abs(Math.cos(mid))<0.15?'middle':right?'start':'end')+'" font-size="16" font-weight="800" fill="#1f2a44">'+x[0]+'</text><text x="'+lx.toFixed(1)+'" y="'+(ly+17).toFixed(1)+'" text-anchor="'+(Math.abs(Math.cos(mid))<0.15?'middle':right?'start':'end')+'" font-size="14" font-weight="700" fill="#475569">'+fm(x[1])+(nop?'':'・'+fmt(x[1]/sum*100,0)+'%')+'</text>';
   a=a1});
  return '<div class="pie" style="margin:0"><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:560px;display:block;margin:0 auto" role="img" aria-label="每月收入分配立體圓餅圖"><ellipse cx="'+cx+'" cy="'+(cy+D+8)+'" rx="'+(rx+8)+'" ry="'+(ry+6)+'" fill="rgba(15,60,70,.18)"/><g style="filter:drop-shadow(0 6px 4px rgba(15,60,70,.2))">'+side+top+'</g>'+lab+'</svg></div>'}
 function budgetBar(R){var inc=num('inc');if(inc<=0)return '';var life=num('exp'),pay=num('pay'),inv=Math.min(num('dca'),Math.max(R.surplus,0)),rest=Math.max(R.surplus-num('dca'),0);

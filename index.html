@@ -726,7 +726,7 @@ function retCalc(R){if(!has('ror2')||!R.series)return null;var age=num('age'),re
   rows.push(r);sI+=inc;sE+=ex;sG+=g;sP+=pay}
  return {rows:rows,sI:sI,sE:sE,sG:sG,end:rows[rows.length-1].en,start:rows[0].st,life:life,ret:ret,r2:num('ror2'),depA:depA,lumps:Object.keys(lp).reduce(function(t,k){return t+lp[k]},0),series:by[life]}}
 function retCard(R){var G=retCalc(R);if(!G)return '';var ret=G.ret,life=G.life;
- var ans=G.depA===null?'資產可以用到 '+life+' 歲（民國 '+rocAt(life)+' 年），到時還剩約 '+wan(G.end)+'。':'資產約用到 '+(G.depA-1)+' 歲（民國 '+rocAt(G.depA-1)+' 年）就沒了，之後 '+(life-G.depA+1)+' 年要另外想辦法。';
+ var ans=G.depA===null?'資產可以用到 '+life+' 歲（民國 '+rocAt(life)+' 年），到時還剩約 '+fmt(G.end)+' 萬。':'資產約用到 '+(G.depA-1)+' 歲（民國 '+rocAt(G.depA-1)+' 年）就沒了，之後 '+(life-G.depA+1)+' 年要另外想辦法。';
  var h='<div class="card">'+QA('🌅','退休後，資產每年剩多少？',ans,G.depA===null?'g':'r')
  +'<div class="lead">從 '+ret+' 歲退休，逐年列到 '+life+' 歲。單位都是「萬」。「收入」是退休金、年金等；「增值」是投資賺的；生活費已把物價上漲算進去。</div>';
  var hd='<div class="gyr gy6 gyh"><span>年份</span><span>年初</span><span>生活費</span><span>收入</span><span>增值</span><span>年底</span></div>';

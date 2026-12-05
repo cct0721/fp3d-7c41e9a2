@@ -86,6 +86,10 @@ details.adv summary{font-weight:800;color:var(--teal);font-size:17px;padding:6px
 .dgd{font-size:14.5px;color:#475569;line-height:1.5}
 .sfn{font-size:15px;font-weight:900;margin-top:4px;padding:5px 10px;border-radius:10px}.sfb{background:#eff6ff;color:#1e3a8a;border-left:6px solid #2563eb}.sfr{background:#fef2f2;color:#b91c1c;border-left:6px solid #dc2626}
 .sfbox{margin-top:14px;padding:12px;border-radius:14px;background:#f8fafc;border:2px solid #2563eb;break-inside:avoid}.sfh{font-size:19px;font-weight:900;color:#1e3a8a;margin-bottom:6px}.sfl{font-size:17px;font-weight:800;margin:4px 0}.sfl b{color:#1e3a8a;font-size:20px}.sfl small{display:block;font-size:13.5px;color:#475569;font-weight:700}.sfv{margin-top:8px;padding:9px 12px;border-radius:12px;font-size:18px;font-weight:900}.sfok{background:#eff6ff;color:#1e3a8a}.sfno{background:#fef2f2;color:#b91c1c}.sfs{font-size:13.5px;color:#475569;margin-top:6px;font-weight:700}
+.gyg{margin-top:8px;break-inside:avoid}.gyr{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);gap:2px;align-items:center;padding:6px 6px;font-size:14px;font-weight:800;text-align:right;border-radius:8px}.gyr span{white-space:nowrap}.gyz{background:#f1f5f9}.gyh{background:#0f766e;color:#fff;font-size:13px;font-weight:900}.gya{text-align:left!important;color:#0f172a}.gya small{display:block;font-size:11.5px;color:#64748b;font-weight:700}.gyb{color:#1e3a8a}.gyc{color:#15803d}.gye{color:#0f172a;font-weight:900}.gys{background:#ecfdf5;border-top:2px solid #16a34a;margin-top:2px}.gyl{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f0fdf4;border:2px solid #16a34a;font-size:17px;font-weight:900}.gyl b{color:#15803d;font-size:21px}
+@media (max-width:359px){.gyr{font-size:12.5px;padding:5px 3px;gap:1px}.gyh{font-size:11.5px}}
+.gy6{grid-template-columns:minmax(0,.8fr) minmax(0,1.05fr) minmax(0,.95fr) minmax(0,1fr) minmax(0,.95fr) minmax(0,1.05fr);font-size:11.5px}.gy6.gyh{font-size:10.5px}.gyk{display:block;font-size:9px;white-space:nowrap;letter-spacing:-.3px;color:#92400e;font-weight:800}.gyd{background:#fee2e2!important}
+@media (max-width:359px){.gyk{font-size:8px;letter-spacing:-.5px}.gy6{font-size:10.5px}.gy6.gyh{font-size:9.5px}}
 .gtb{margin-top:8px}.gro{background:#fff;border-radius:14px;padding:9px 11px;margin:7px 0;box-shadow:0 3px 0 #cfd9dc;break-inside:avoid}.grh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px}.grt{font-size:24px;font-weight:900;color:#0f172a}.grb{display:flex;height:18px;border-radius:9px;overflow:hidden;background:#eef3f4;margin:6px 0}.grb i{display:block;height:100%}.grd{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14.5px;font-weight:800}.gk{font-weight:900}.gcmp{margin-top:10px;padding:12px;border-radius:14px;background:#f0fdf4;border:2px solid #16a34a;break-inside:avoid}.gch{font-size:18px;font-weight:900;margin-bottom:4px}.gcl{display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin:3px 0}.gcl b{font-size:22px}.gcv{margin-top:6px;font-size:17px;font-weight:900;color:#15803d}
 .dverd{margin-top:10px;padding:12px;border-radius:14px;border:3px solid;display:flex;gap:12px;align-items:center;break-inside:avoid}.dvt{flex:none;color:#fff;font-size:26px;font-weight:900;border-radius:12px;padding:6px 18px}.dvx{font-size:18px;font-weight:900;line-height:1.5}
 .dtot{margin-top:10px;padding:12px;border-radius:14px;background:#ecfeff;border:2px solid #0891b2;font-size:19px;font-weight:900;color:#0f172a}.dtot b{color:#0f766e;font-size:24px}
@@ -687,27 +691,52 @@ function sumCard(R){var T=sixCalc(R),n=[0,0,0];T.forEach(function(x){n[x.L]++});
  +'<div class="note">本頁由您輸入的資料自動整理，數字與前面各頁一致；不構成投資、保險或稅務建議，也不指定任何公司或商品。「幾個月內」是自訂的建議時限，不是法規。</div></div>';
  return h}
 
-/* ===== 資產增值表 ===== */
-function growthCalc(R){var age=num('age'),ret=RETA();if(!R.series)return null;
- var start=num('cash')+invG(),contrib=num('dca')*12/10000,iy=iyEff(ret),lumpR=0;
+/* ===== 資產增值表（逐年） ===== */
+function growthCalc(R){var age=num('age'),ret=RETA();if(!R.series||ret<=age)return null;
+ var contrib=num('dca')*12/10000,iy=iyEff(ret),r1=eror1()/100,lumpR=0;
  srcList(ret).forEach(function(x){if(!x.m&&x.a===ret&&x.a<Math.max(num('life'),ret+1))lumpR+=num(x.k+'_v')});
- var ages=[],step=(ret-age)>45?10:5;for(var a=age;a<ret;a+=step)ages.push(a);ages.push(ret);
- var rows=ages.map(function(a){var pt=null;R.series.forEach(function(q){if(q.a===a)pt=q});var bal=pt?pt.v:0;
-  var prin=start+contrib*Math.min(a-age,iy)+(a===ret?lumpR:0);var gr=Math.max(bal-prin,0);
-  return {a:a,bal:bal,prin:prin,gr:gr,none:prin}});
- return {rows:rows,start:start,contrib:contrib,iy:iy,lumpR:lumpR,last:rows[rows.length-1]}}
-function growthCard(R){var G=growthCalc(R);if(!G||G.rows.length<2)return '';var L=G.last,age=num('age'),ret=RETA(),r1=eror1();
- var pct=L.bal>0?L.gr/L.bal*100:0,mx=Math.max.apply(null,G.rows.map(function(r){return r.bal}).concat([1]));
- var h='<div class="card">'+QA('📈','我的資產，會怎麼長大？','從現在到退休（'+ret+' 歲），自己投入共約 '+wan(L.prin)+'，投資成長約 '+wan(L.gr)+'，合計約 '+wan(L.bal)+'；不投資只有 '+wan(L.none)+'。',L.gr>0?'g':'n')
- +'<div class="lead">這是退休前資產變化的對照表：<span class="gk" style="color:#1e3a8a">藍色是自己投入的本金</span>，<span class="gk" style="color:#15803d">綠色是投資賺來的成長</span>，灰字是同樣的錢放著不投資。</div>';
- h+='<div class="gtb">';
- G.rows.forEach(function(r){var wb=r.prin/mx*100,wg=r.gr/mx*100;
-  h+='<div class="gro"><div class="grh"><b>民國 '+rocAt(r.a)+' 年（'+r.a+' 歲）'+(r.a===ret?'・退休':(r.a===age?'・現在':''))+'</b><span class="grt">'+wan(r.bal)+'</span></div>'
-  +'<div class="grb"><i style="width:'+wb.toFixed(1)+'%;background:#2563eb"></i><i style="width:'+wg.toFixed(1)+'%;background:#16a34a"></i></div>'
-  +'<div class="grd"><span style="color:#1e3a8a">投入 '+wan(r.prin)+'</span><span style="color:#15803d">成長 '+wan(r.gr)+'</span><span style="color:#64748b">不投資 '+wan(r.none)+'</span></div></div>'});
- h+='</div>';
- h+='<div class="gcmp"><div class="gch">有投資和不投資，差在哪？</div><div class="gcl"><span style="color:#15803d">有投資（年報酬 '+fmt(r1,1)+'%）</span><b style="color:#15803d">'+wan(L.bal)+'</b></div><div class="gcl"><span style="color:#64748b">不投資，錢放著不動</span><b style="color:#64748b">'+wan(L.none)+'</b></div><div class="gcv">投資多長出約 '+wan(L.gr)+'，占退休時資產的 '+fmt(pct,0)+'%。</div></div>';
- h+='<div class="note">怎麼算：每年資產＝上一年資產×（1＋報酬率），再加上當年投入；賺到的錢會一起繼續成長，這就是複利。數字和上面「退休夠不夠用」的曲線是同一份計算，退休那一列'+(G.lumpR>0?'含退休時領的一次金 '+wan(G.lumpR)+'（算在自己投入）':'')+'與「預估」一致。「不投資」假設錢原封不動，沒有利息，也沒扣通膨；實際放銀行會有少許利息，這裡沒有查證，也沒有計算。報酬率 '+fmt(r1,1)+'% 是假設值，實際會上下波動，不保證，也有虧損可能；本頁不指定任何公司或商品。每月投入 '+fmt(num('dca'))+' 元，投入 '+G.iy+' 年。</div></div>';
+ var by={};R.series.forEach(function(q){by[q.a]=q.v});
+ var rows=[],sIn=0,sGr=0;
+ for(var a=age;a<ret;a++){var st=by[a],c=(a-age)<iy?contrib:0,g=st*r1,en=st+c+g;sIn+=c;sGr+=g;rows.push({a:a,st:st,c:c,g:g,en:en})}
+ var preLump=rows[rows.length-1].en;
+ return {rows:rows,lumpR:lumpR,sIn:sIn,sGr:sGr,start:rows[0].st,end:preLump+lumpR,preLump:preLump,series:by[ret]}}
+function growthCard(R){var G=growthCalc(R);if(!G)return '';var age=num('age'),ret=RETA(),r1=eror1();
+ var h='<div class="card">'+QA('📈','我的資產，每年會長到多少？','現在 '+wan(G.start)+'，到民國 '+rocAt(ret)+' 年（'+ret+' 歲）退休時約 '+wan(G.end)+'：自己再投入 '+wan(G.sIn)+'，投資增值 '+wan(G.sGr)+(G.lumpR>0?'，退休時領一次金 '+wan(G.lumpR):'')+'。','g')
+ +'<div class="lead">逐年列出：年初有多少、當年自己投入多少、當年投資增值多少、年底有多少。單位都是「萬」。年底就是下一年的年初。</div>';
+ var hd='<div class="gyr gyh"><span>年（歲）</span><span>年初</span><span>自己投入</span><span>投資增值</span><span>年底</span></div>';
+ var N=G.rows.length,per=10;
+ for(var i=0;i<N;i+=per){var part=G.rows.slice(i,i+per);
+  h+='<div class="gyg">'+hd;
+  part.forEach(function(r,j){h+='<div class="gyr'+(j%2?' gyz':'')+'"><span class="gya">'+rocAt(r.a)+'<small>'+r.a+' 歲</small></span><span>'+fmt(r.st)+'</span><span class="gyb">'+(r.c>0?'+'+fmt(r.c,1):'0')+'</span><span class="gyc">+'+fmt(r.g)+'</span><span class="gye">'+fmt(r.en)+'</span></div>'});
+  h+='</div>'}
+ h+='<div class="gyg"><div class="gyr gys"><span class="gya">合計<small>'+N+' 年</small></span><span></span><span class="gyb">+'+fmt(G.sIn)+'</span><span class="gyc">+'+fmt(G.sGr)+'</span><span class="gye">'+fmt(G.preLump)+'</span></div>'
+ +(G.lumpR>0?'<div class="gyl">退休時領的一次金 +'+fmt(G.lumpR)+' 萬 → 退休時資產 <b>'+fmt(G.end)+' 萬</b></div>':'<div class="gyl">退休時資產 <b>'+fmt(G.end)+' 萬</b></div>')+'</div>';
+ h+='<div class="note">怎麼算：年底資產＝年初資產＋當年自己投入＋當年投資增值；當年投資增值＝年初資產×年報酬率 '+fmt(r1,1)+'%。賺到的錢會一起繼續增值，這就是複利。最後的退休時資產與上面「退休夠不夠用」的「預估」相同。每月投入 '+fmt(num('dca'))+' 元，投入 '+iyEff(ret)+' 年，每年底才放進去（比實際保守一點）。報酬率是假設值，實際會上下波動，不保證，也有虧損可能；本頁不指定任何公司或商品。</div></div>';
+ return h}
+
+/* ===== 退休後資產表（逐年） ===== */
+function retCalc(R){if(!has('ror2')||!R.series)return null;var age=num('age'),ret=RETA(),life=Math.max(num('life'),ret+1),cpi=ecpi()/100,r2=num('ror2')/100,rmon=num('rmon');
+ var by={};R.series.forEach(function(q){by[q.a]=q.v});
+ var lp={};srcList(ret).forEach(function(x){if(!x.m&&x.a<life&&x.a>=ret)lp[x.a]=(lp[x.a]||0)+num(x.k+'_v')});
+ var rows=[],sI=0,sE=0,sG=0,sP=0,depA=null;
+ for(var a=ret;a<life;a++){var st=by[a],f=Math.pow(1+cpi,a-age),ex=rmon*12/10000*f,inc=Math.min(penAt(a,ret)*12/10000*f+passX(a),ex),sp=Math.max((rmon-penAt(a,ret))*12/10000*f-passX(a),0);
+  var g=st*r2,pool=st+g,pay=Math.min(sp,Math.max(pool,0)),en=depA!==null?0:pool-sp,short=0;
+  if(depA!==null){g=0;pay=0;short=sp}else if(en<=0.0000001){short=Math.max(sp-pool,0);en=0;depA=a+1;}
+  var r={a:a,st:st,ex:ex,inc:inc,g:g,en:en,lump:lp[a]||0,short:short,dep:(depA!==null&&(en===0))};
+  rows.push(r);sI+=inc;sE+=ex;sG+=g;sP+=pay}
+ return {rows:rows,sI:sI,sE:sE,sG:sG,end:rows[rows.length-1].en,start:rows[0].st,life:life,ret:ret,r2:num('ror2'),depA:depA,lumps:Object.keys(lp).reduce(function(t,k){return t+lp[k]},0),series:by[life]}}
+function retCard(R){var G=retCalc(R);if(!G)return '';var ret=G.ret,life=G.life;
+ var ans=G.depA===null?'資產可以用到 '+life+' 歲（民國 '+rocAt(life)+' 年），到時還剩約 '+wan(G.end)+'。':'資產約用到 '+(G.depA-1)+' 歲（民國 '+rocAt(G.depA-1)+' 年）就沒了，之後 '+(life-G.depA+1)+' 年要另外想辦法。';
+ var h='<div class="card">'+QA('🌅','退休後，資產每年剩多少？',ans,G.depA===null?'g':'r')
+ +'<div class="lead">從 '+ret+' 歲退休，逐年列到 '+life+' 歲。單位都是「萬」。「收入」是退休金、年金等；「增值」是投資賺的；生活費已把物價上漲算進去。</div>';
+ var hd='<div class="gyr gy6 gyh"><span>年份</span><span>年初</span><span>生活費</span><span>收入</span><span>增值</span><span>年底</span></div>';
+ var N=G.rows.length,per=10;
+ for(var i=0;i<N;i+=per){h+='<div class="gyg">'+hd;
+  G.rows.slice(i,i+per).forEach(function(r,j){h+='<div class="gyr gy6'+(j%2?' gyz':'')+(r.dep?' gyd':'')+'"><span class="gya">'+rocAt(r.a)+'<small>'+r.a+' 歲</small></span><span>'+fmt(r.st)+(r.lump>0?'<small class="gyk">一次金+'+fmt(r.lump)+'</small>':'')+'</span><span class="gyb">-'+fmt(r.ex,1)+'</span><span class="gyc">+'+fmt(r.inc,1)+'</span><span class="gyc">+'+fmt(r.g)+'</span><span class="gye">'+(r.short>0&&r.en===0?'0<small class="gyk">缺 '+fmt(r.short,1)+'</small>':fmt(r.en))+'</span></div>'});
+  h+='</div>'}
+ h+='<div class="gyg"><div class="gyr gy6 gys"><span class="gya">合計<small>'+N+' 年</small></span><span></span><span class="gyb">-'+fmt(G.sE)+'</span><span class="gyc">+'+fmt(G.sI)+'</span><span class="gyc">+'+fmt(G.sG)+'</span><span class="gye">'+fmt(G.end)+'</span></div>'
+ +'<div class="gyl">'+life+' 歲年底資產 <b>'+fmt(G.end)+' 萬</b>'+(G.depA!==null?'（已用完）':'')+'</div></div>';
+ h+='<div class="note">怎麼算：年底資產＝年初資產＋當年投資增值＋當年退休金等收入－當年生活費；當年投資增值＝年初資產×退休後報酬率 '+fmt(G.r2,1)+'%。生活費每年依通膨率 '+fmt(ecpi(),1)+'% 往上調。數字與上面「退休夠不夠用」的曲線相同。報酬率是您自己填的假設值，實際會上下波動，不保證，也有虧損可能；本頁不指定任何公司或商品。</div></div>';
  return h}
 function drawReport(){
  var R=calc(),h='';var nm=D.name?esc(D.name):'您';
@@ -754,7 +783,7 @@ function drawReport(){
  h+='<div style="font-size:15px;color:var(--sub);font-weight:700">退休準備達成率</div><div class="bar" style="height:22px"><i style="width:'+ac.toFixed(0)+'%;background:'+colOf(ac)+'"></i></div><div style="display:flex;justify-content:space-between;font-weight:800"><span style="color:'+colOf(ac)+'">'+fmt(R.ach*100,0)+'%</span><span style="color:var(--sub);font-size:15px">需要 '+wan(R.retNeed)+'　預估 '+wan(R.balRet)+'</span></div>';
  h+='<div class="legend" style="margin-top:8px"><span><i style="background:'+(R.depl?'#dc2626':'#0f766e')+'"></i>目前計畫</span>'+(R.series2?'<span><i style="background:#16a34a"></i>多投入 '+fmt(R.extraRound)+' 元/月後</span>':'')+'<span><i style="background:#ea8a0c"></i>退休年齡</span>'+(R.gap?'<span><i style="background:#2563eb"></i>其中現金餘額</span><span><i style="background:#fca5a5"></i>空窗期</span>':'')+'</div><div style="margin-top:6px">'+curve(R)+'</div><div class="note">折線是「可動用的現金與投資」隨年齡的變化（不含自住房屋）。'+(R.depl?'依目前假設，資產約在 <b>'+rocTxt(R.depl)+'（'+R.depl+' 歲）</b>用完。':'依目前假設，資產可以撐到 <b>'+rocTxt(num('life'))+'（'+num('life')+' 歲）</b>。')+(R.retGap>0&&R.extraMon>0?' 想補足缺口，每月要再多投入約 <b>'+fmt(Math.ceil(R.extraMon/1000)*1000)+' 元</b>。':'')+'</div>'+retNote(R)+'</div>';
  }
- h+=growthCard(R);
+ h+=growthCard(R);h+=retCard(R);
  h+=freeCard();
  // protection
  h+=protCard(R);

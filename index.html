@@ -112,6 +112,13 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#e0f7f4 0,#f2f6f7 60%)}
 .lg3{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:800;color:var(--sub);margin-top:6px}
 .lg3 b{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 @media (prefers-reduced-motion:reduce){.card,.s3d{transition:none}}
+
+.p3{transform:perspective(900px) rotateX(16deg);transform-origin:50% 100%;filter:drop-shadow(0 10px 5px rgba(15,60,70,.28));margin:-8px 0 6px}
+.p3.pg{transform:perspective(700px) rotateX(24deg);display:flex;justify-content:center;filter:drop-shadow(0 12px 4px rgba(15,60,70,.35))}
+.bar,[style*="overflow:hidden"][style*="display:flex"]{position:relative;box-shadow:0 5px 0 rgba(15,60,70,.22),0 8px 10px rgba(15,60,70,.18)}
+.bar::after,[style*="overflow:hidden"][style*="display:flex"]::after{content:'';position:absolute;left:0;right:0;top:0;bottom:0;border-radius:inherit;pointer-events:none;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 48%,rgba(0,0,0,.20))}
+.kpi{position:relative;box-shadow:0 1px 0 #fff inset,0 3px 0 #d3dee1,0 8px 14px rgba(15,60,70,.14)}
+.sph{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;box-shadow:0 5px 8px rgba(0,0,0,.3),inset -3px -4px 6px rgba(0,0,0,.28)}
 </style>
 </head>
 <body>
@@ -312,7 +319,7 @@ function colOf(s){return s>=75?'#16a34a':s>=50?'#ea8a0c':'#dc2626'}
 
 /* ===== 圖表 ===== */
 function gauge(score,col){var L=Math.PI*90,p=score/100*L;
- return '<svg viewBox="0 0 220 140" width="100%" style="max-width:300px"><path d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="#e5eef0" stroke-width="20" stroke-linecap="round"/><path d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="'+col+'" stroke-width="20" stroke-linecap="round" stroke-dasharray="'+p.toFixed(1)+' '+L.toFixed(1)+'"/><text x="110" y="100" text-anchor="middle" font-size="46" font-weight="900" fill="'+col+'">'+score+'</text><text x="110" y="128" text-anchor="middle" font-size="15" fill="#5b6785" font-weight="700">財務健康分數（滿分 100）</text></svg>'}
+ return '<div class="p3 pg"><svg viewBox="0 0 220 140" width="100%" style="max-width:300px"><path d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="#e5eef0" stroke-width="20" stroke-linecap="round"/><path d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="'+col+'" stroke-width="20" stroke-linecap="round" stroke-dasharray="'+p.toFixed(1)+' '+L.toFixed(1)+'"/><text x="110" y="100" text-anchor="middle" font-size="46" font-weight="900" fill="'+col+'">'+score+'</text><text x="110" y="128" text-anchor="middle" font-size="15" fill="#5b6785" font-weight="700">財務健康分數（滿分 100）</text></svg></div>'}
 function radar(dim){var cx=150,cy=140,R=95,n=dim.length,g='';
  function pt(i,r){var a=(-90+360/n*i)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
  [.25,.5,.75,1].forEach(function(f){var p=[];for(var i=0;i<n;i++)p.push(pt(i,R*f).map(function(v){return v.toFixed(1)}).join(','));g+='<polygon points="'+p.join(' ')+'" fill="none" stroke="#d5e1e4" stroke-width="1"/>'});
@@ -335,7 +342,7 @@ function curve(R){var s=R.series;if(s.length<2)return '';var W=640,H=268,pl=48,p
  var ra=clamp(num('ret'),a0,a1);g+='<line x1="'+X(ra).toFixed(1)+'" x2="'+X(ra).toFixed(1)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#ea8a0c" stroke-width="2" stroke-dasharray="6 5"/><text x="'+X(ra).toFixed(1)+'" y="'+(pt+12)+'" text-anchor="'+(ra>(a0+a1)/2?'end':'start')+'" font-size="14" font-weight="800" fill="#ea8a0c"> 退休 民國 '+rocAt(ra)+' 年 </text>';
  if(R.depl){var dx=X(clamp(R.depl,a0,a1));g+='<circle cx="'+dx.toFixed(1)+'" cy="'+Y(0).toFixed(1)+'" r="7" fill="#dc2626"/><text x="'+dx.toFixed(1)+'" y="'+(H-pb-10)+'" text-anchor="end" font-size="14" font-weight="800" fill="#dc2626">約民國 '+rocAt(R.depl)+' 年用完 </text>'}
  var step=Math.max(5,Math.ceil((a1-a0)/6/5)*5);for(var a=Math.ceil(a0/5)*5;a<=a1;a+=step)g+='<text x="'+X(a).toFixed(1)+'" y="'+(H-22)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#1f2a44">'+rocAt(a)+'年</text><text x="'+X(a).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="12" fill="#5b6785">'+a+'歲</text>';
- return '<svg viewBox="0 0 '+W+' '+H+'" width="100%">'+g+'</svg>'}
+ return '<div class="p3"><svg viewBox="0 0 '+W+' '+H+'" width="100%">'+g+'</svg></div>'}
 
 /* ===== 結果頁 ===== */
 
@@ -353,20 +360,21 @@ var C_HAVE=['linear-gradient(#2dd4bf,#0f766e)','#0f766e','#5eead4'];
 var C_GAP=['repeating-linear-gradient(45deg,#f87171,#f87171 7px,#fca5a5 7px,#fca5a5 14px)','#b91c1c','#fecaca'];
 var C_BLUE=['linear-gradient(#60a5fa,#2563eb)','#1d4ed8','#bfdbfe'];
 var C_GRN=['linear-gradient(#4ade80,#16a34a)','#15803d','#bbf7d0'];
-function scene3d(id,towers,H){ // towers:[{parts:[{frac,col}],lab}]
+function scene3d(id,towers,H,noctl){ // towers:[{parts:[{frac,col}],lab}]
  var n=towers.length,w=Math.max(22,Math.min(46,Math.floor(300/n/1.55))),h='';
  h+='<div class="sc" id="sc_'+id+'"><div class="s3d" id="st_'+id+'"><div class="fl"></div>';
  towers.forEach(function(t,i){var b=0;h+='<div class="tw" style="left:'+((i+.5)/n*100).toFixed(2)+'%;bottom:40px;width:'+w+'px;height:'+H+'px;margin-left:'+(-w/2)+'px">';
   t.parts.forEach(function(p){var ph=Math.round(H*p.frac);if(ph>0){h+=cuboid(w,ph,b,p.col);b+=ph}});h+='</div>'});
  h+='</div></div>';
- h+='<div class="ctl"><button onclick="rot3(\''+id+'\',-25)" aria-label="向左轉">◀ 左轉</button><button onclick="rot3(\''+id+'\',0,1)" aria-label="回正">⟲ 回正</button><button onclick="rot3(\''+id+'\',25)" aria-label="向右轉">右轉 ▶</button></div>';
+ if(!noctl)h+='<div class="ctl"><button onclick="rot3(\''+id+'\',-25)" aria-label="向左轉">◀ 左轉</button><button onclick="rot3(\''+id+'\',0,1)" aria-label="回正">⟲ 回正</button><button onclick="rot3(\''+id+'\',25)" aria-label="向右轉">右轉 ▶</button></div>';
  h+='<div class="lbr">';towers.forEach(function(t){h+='<div style="width:'+(100/n).toFixed(2)+'%">'+t.lab+'</div>'});h+='</div>';
  return h}
-function applyRot(id){var e=document.getElementById('st_'+id);if(e)e.style.transform='rotateX('+RX+'deg) rotateY('+RY+'deg)'}
-function rot3(id,d,reset){if(reset){RY=-28;RX=-22}else RY+=d;applyRot(id)}
+var SC3=['gap','flow','ast','dim','inv'];
+function applyRot(){SC3.forEach(function(id){var e=document.getElementById('st_'+id);if(e)e.style.transform='rotateX('+RX+'deg) rotateY('+RY+'deg)'})}
+function rot3(id,d,reset){if(reset){RY=-28;RX=-22}else RY+=d;applyRot()}
 function bindDrag(id){var sc=document.getElementById('sc_'+id);if(!sc||sc._b)return;sc._b=1;var x0=null,y0=null,moved=false;
  sc.addEventListener('pointerdown',function(e){x0=e.clientX;y0=e.clientY;moved=false});
- sc.addEventListener('pointermove',function(e){if(x0===null)return;var dx=e.clientX-x0,dy=e.clientY-y0;if(Math.abs(dx)>Math.abs(dy)||moved){moved=true;RY+=dx*0.6;x0=e.clientX;y0=e.clientY;applyRot(id);e.preventDefault()}});
+ sc.addEventListener('pointermove',function(e){if(x0===null)return;var dx=e.clientX-x0,dy=e.clientY-y0;if(Math.abs(dx)>Math.abs(dy)||moved){moved=true;RY+=dx*0.6;x0=e.clientX;y0=e.clientY;applyRot();e.preventDefault()}});
  ['pointerup','pointercancel','pointerleave'].forEach(function(n){sc.addEventListener(n,function(){x0=null})})}
 function gap3d(R){var rows=gapRows(R),T=[];
  rows.forEach(function(g){var p=g.need>0?clamp(g.have/g.need,0,1):1,gap=Math.max(g.need-g.have,0);
@@ -376,6 +384,12 @@ function gap3d(R){var rows=gapRows(R),T=[];
 function inv3d(R){var t=Math.max(R.iyTot,1);return '<div class="card tilt"><h2>🧊 3D 投資累積</h2><div class="lead">藍色是投入本金，綠色是投資報酬（高度＝總額的 100%）。</div>'+scene3d('inv',[{parts:[{frac:R.iyPrin/t,col:C_BLUE},{frac:Math.max(1-R.iyPrin/t,0),col:C_GRN}],lab:'合計 '+wan(R.iyTot)+'<br><span style="color:#2563eb">本金 '+wan(R.iyPrin)+'</span><br><span style="color:#16a34a">報酬 '+wan(R.iyTot-R.iyPrin)+'</span>'}],170)+'</div>'}
 document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;var c=e.target.closest&&e.target.closest('.tilt');document.querySelectorAll('.tilt').forEach(function(el){if(el!==c){el.style.transform='';return}var r=el.getBoundingClientRect();var px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;el.style.transform='perspective(1000px) rotateX('+(-py*4).toFixed(2)+'deg) rotateY('+(px*5).toFixed(2)+'deg)'})});
 
+function ast3d(R,parts){var tot=0;parts.forEach(function(p){tot+=p.v});var mx=Math.max(tot,R.debt,1);
+ var T=[{parts:parts.filter(function(p){return p.v>0}).map(function(p){return {frac:p.v/mx,col:colset(p.c)}}),lab:'資產<br>'+wan(tot)},{parts:R.debt>0?[{frac:R.debt/mx,col:colset('#dc2626')}]:[],lab:'<span style="color:#dc2626">負債<br>'+wan(R.debt)+'</span>'}];
+ return '<div style="width:230px;max-width:100%">'+scene3d('ast',T,150,1)+'</div>'}
+function dim3d(dim){var T=dim.map(function(d){return {parts:[{frac:Math.max(d.s/100,0.02),col:colset(colOf(d.s))}],lab:d.k+'<br><span style="color:'+colOf(d.s)+'">'+fmt(d.s,0)+'</span>'}});
+ return scene3d('dim',T,150,1)}
+
 function drawReport(){
  var R=calc(),h='';var nm=D.name?esc(D.name):'您';
  h+='<div class="rh"><h1>'+nm+' 的財務健檢</h1><p>'+rocToday()+(demo?'　·　目前顯示的是範例資料':'')+'</p></div>';
@@ -384,7 +398,7 @@ function drawReport(){
  h+=gap3d(R);
  h+='<div class="card"><h2>🕳️ 理財缺口總覽</h2><div class="lead">綠色是已準備好的，紅色斜線是還缺的。</div>'+gapChart(R)+'</div>';
  // radar + bars
- h+='<div class="card"><h2>📊 五個面向，一眼看出強弱</h2><div style="text-align:center">'+radar(R.dim)+'</div>';
+ h+='<div class="card"><h2>📊 五個面向，一眼看出強弱</h2><div style="text-align:center">'+dim3d(R.dim)+'</div>';
  R.dim.forEach(function(d){h+='<div class="row"><span class="n">'+d.k+'</span><span class="b"><i style="width:'+Math.round(d.s)+'%;background:'+colOf(d.s)+'"></i></span><span class="x" style="color:'+colOf(d.s)+'">'+Math.round(d.s)+'</span></div>'});
  h+='</div>';
  // kpis
@@ -398,7 +412,7 @@ function drawReport(){
  h+='<div class="card"><h2>💸 每月的錢都去哪了</h2><div class="lead">每月收入 '+fmt(num('inc'))+' 元</div>'+budgetBar(R)+'</div>';
  // assets donut
  var parts=[{n:'現金存款',v:num('cash'),c:'#14b8a6'},{n:'投資',v:num('inv'),c:'#3b82f6'},{n:'不動產',v:num('house'),c:'#f59e0b'}];
- h+='<div class="card"><h2>🧩 資產長什麼樣子</h2><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:center">'+donut(parts)+'<div>';
+ h+='<div class="card"><h2>🧩 資產長什麼樣子</h2><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:center">'+ast3d(R,parts)+'<div>';
  parts.forEach(function(p){h+='<div class="row"><span style="width:14px;height:14px;border-radius:4px;background:'+p.c+';flex:none"></span><span class="n" style="width:84px">'+p.n+'</span><span class="x" style="width:90px">'+wan(p.v)+'</span></div>'});
  h+='<div class="row"><span style="width:14px;flex:none"></span><span class="n" style="width:84px;color:#dc2626">負債</span><span class="x" style="width:90px;color:#dc2626">'+wan(R.debt)+'</span></div></div></div></div>';
  h+=futureCard(R);
@@ -426,8 +440,10 @@ function drawReport(){
  // actions
  h+='<div class="card"><h2>✅ 下一步，先做這三件事</h2>'+actions(R)+'</div>';
  h+='<div class="note"><b>說明與限制：</b>本頁為依您輸入資料所做的概算，不構成投資、保險或稅務建議，也不代表任何保險商品推薦。報酬、通膨為假設值，實際會變動。投資型商品有盈虧風險。<br>數字依據：遺產稅／贈與稅免稅額取自財政部公告（115年 1,333萬／244萬；116年 1,492萬／273萬，民國 115 年 12 月 1 日 公告）；勞保老年年金法定請領年齡 115 年起為 65 歲（勞保局）。資料只存在這台裝置，不會上傳。</div>';
- document.getElementById('report').innerHTML=h;['gap','inv'].forEach(function(i){applyRot(i);bindDrag(i)})}
-function kpi(k,v,d,c){return '<div class="kpi"><div class="k">'+k+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+v+'</div><div class="d">'+d+'</div></div>'}
+ document.getElementById('report').innerHTML=h;applyRot();SC3.forEach(bindDrag)}
+function shade(h,f){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;function m(x){return Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f)))}return '#'+((1<<24)+(m(r)<<16)+(m(g)<<8)+m(b)).toString(16).slice(1)}
+function colset(h){return ['linear-gradient('+shade(h,.28)+','+h+')',shade(h,-.35),shade(h,.45)]}
+function kpi(k,v,d,c){var sc=c||'#14b8a6';return '<div class="kpi"><span class="sph" style="background:radial-gradient(circle at 34% 28%,#fff 0,'+sc+' 48%,'+shade(sc,-.3)+' 100%)"></span><div class="k">'+k+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+v+'</div><div class="d">'+d+'</div></div>'}
 function headline(R){var w=R.dim.slice().sort(function(a,b){return a.s-b.s})[0],b=R.dim.slice().sort(function(a,b){return b.s-a.s})[0];
  return '最強的是「'+b.k+'」，最需要加強的是「'+w.k+'」。'}
 function actions(R){var L=[];
@@ -455,7 +471,7 @@ function gapChart(R){var h='';gapRows(R).forEach(function(g){var p=g.need>0?clam
 function budgetBar(R){var inc=num('inc');if(inc<=0)return '';var life=num('exp'),pay=num('pay'),inv=Math.min(num('dca'),Math.max(R.surplus,0)),rest=Math.max(R.surplus-num('dca'),0);
  var tot=Math.max(inc,life+pay);function w(v){return (v/tot*100).toFixed(1)+'%'}
  var segs=[['生活',life,'#3b82f6'],['貸款',pay,'#f59e0b'],['投資',inv,'#14b8a6'],['剩餘',rest,'#16a34a']];
- var h='<div style="display:flex;height:34px;border-radius:12px;overflow:hidden;background:#eef3f4">';segs.forEach(function(x){if(x[1]>0)h+='<div style="width:'+w(x[1])+';background:'+x[2]+'"></div>'});h+='</div><div class="legend" style="margin-top:8px">';
+ var h=scene3d('flow',[{parts:segs.filter(function(x){return x[1]>0}).map(function(x){return {frac:x[1]/tot,col:colset(x[2])}}),lab:'每月收入 '+fmt(inc)+' 元（塔高＝100%）'}],150,1)+'<div class="legend" style="margin-top:8px">';
  segs.forEach(function(x){h+='<span><i style="background:'+x[2]+'"></i>'+x[0]+' '+fmt(x[1])+' 元（'+fmt(x[1]/inc*100,0)+'%）</span>'});
  if(R.surplus<0)h+='<span style="color:#dc2626;font-weight:800">⚠ 每月超支 '+fmt(-R.surplus)+' 元</span>';
  if(num('dca')>Math.max(R.surplus,0)&&R.surplus>=0)h+='<span style="color:#ea8a0c;font-weight:800">⚠ 每月固定投資比結餘多</span>';
@@ -595,7 +611,7 @@ function loanChart(R,L){
  g+='<path d="'+area+'" fill="rgba(220,38,38,.12)"/>'+(S?line('asset','#3b82f6',true,3)+line('net','#16a34a'):'')+line('debt','#dc2626');
  var step=Math.max(1,Math.ceil(yrs/6));for(var t2=0;t2<=yrs;t2+=step)g+='<text x="'+X(t2).toFixed(1)+'" y="'+(H-10)+'" text-anchor="'+(t2+step>yrs?'end':'middle')+'" font-size="13" fill="#5b6785">'+'民國'+(rocNow()+t2)+'年'+'</text>';
  var ex=X(Math.min(L.n/12,yrs));g+='<circle cx="'+ex.toFixed(1)+'" cy="'+Y(0).toFixed(1)+'" r="7" fill="#dc2626"/><text x="'+ex.toFixed(1)+'" y="'+(H-pb-12)+'" text-anchor="end" font-size="14" font-weight="800" fill="#dc2626">還清 </text>';
- return '<svg viewBox="0 0 '+W+' '+H+'" width="100%">'+g+'</svg><div class="legend" style="margin-top:6px"><span><i style="background:#dc2626"></i>貸款餘額</span>'+(S?'<span><i style="background:#3b82f6"></i>總資產（含不動產，不計房價漲跌）</span><span><i style="background:#16a34a"></i>淨資產</span>':'<span style="color:#64748b">資產與淨資產線：請先輸入退休後投資報酬率才會畫出</span>')+'</div>'}
+ return '<div class="p3"><svg viewBox="0 0 '+W+' '+H+'" width="100%">'+g+'</svg></div><div class="legend" style="margin-top:6px"><span><i style="background:#dc2626"></i>貸款餘額</span>'+(S?'<span><i style="background:#3b82f6"></i>總資產（含不動產，不計房價漲跌）</span><span><i style="background:#16a34a"></i>淨資產</span>':'<span style="color:#64748b">資產與淨資產線：請先輸入退休後投資報酬率才會畫出</span>')+'</div>'}
 function loanCard(R){var L=loanCalc();if(!L.has)return '';
  var h='<div class="card"><h2>🏦 貸款還清時程</h2>';
  if(!L.ok){return h+'<div style="padding:12px;border-radius:12px;background:#fde8e8;color:#b91c1c;font-weight:700">⚠ '+L.msg+'</div></div>'}

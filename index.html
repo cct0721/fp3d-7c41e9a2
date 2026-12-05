@@ -137,7 +137,7 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#e0f7f4 0,#f2f6f7 60%)}
  .tabs,.tools,.mini,.toast,#fill,.top,#report button{display:none!important}
 }
 
-</style>
+.ahint{margin-top:6px;padding:8px 12px;border-radius:10px;background:#eef6ff;color:#1e3a8a;font-weight:700;font-size:15px;line-height:1.5}.ahint b.w{color:#b91c1c}.ahint b.o{color:#b45309}</style>
 </head>
 <body>
 <div class="wrap">
@@ -171,10 +171,14 @@ var STEPS=[
   {id:'dep',l:'需要你照顧的家人',u:'人',s:1,min:0,max:8,def:3,h:'配偶、小孩、父母。沒有就填 0。'}]},
  {t:'每月收支',ic:'💰',lead:'一個月大概進來多少、花出去多少？',f:[
   {id:'inc',l:'每月收入（稅後）',u:'元',s:5000,min:0,max:2000000,def:90000},
+  {id:'enw',live:1,l:'目前每年可領的儲蓄險還本金',u:'元／年',s:10000,min:0,max:5000000,def:0,h:'白話：保單每年固定還給你的錢，算「每年的收入」。沒有就填 0。系統會換算成每月，加進每月收入；預設退休後還會繼續領（金額固定，不隨物價上漲），請確認保單領到幾歲。'},
+  {id:'enw_e',live:1,int:1,l:'儲蓄險還本金：領到幾歲',u:'歲',s:1,min:0,max:110,def:105,blank:1,ph:'留空＝105',h:'白話：一般最多領到 105 歲，所以預設 105 歲。你的保單如果更早領完，請改成實際的歲數，超過這個歲數就不再算這筆收入。範圍 0 到 110。'},
+  {id:'dvm',live:1,l:'目前每月可領的配息基金金額',u:'元／月',s:1000,min:0,max:1000000,def:0,h:'白話：基金每個月配給你的錢，算「每月的收入」。沒有就填 0。預設退休後仍持續領（金額固定，配息會波動，請保守填）。配息基金的本金請填在第 3 步「配息基金本金」，避免重複計算。'},
   {id:'exp',l:'每月生活花費',u:'元',s:5000,min:0,max:2000000,def:45000,h:'吃住交通、孩子、孝親等，不含貸款還款（貸款在第 3 步填）。'}]},
  {t:'資產與負債',ic:'🏠',lead:'單位是「萬元」。例如 150 就是 150 萬。',f:[
   {id:'cash',l:'現金與存款',u:'萬',s:10,min:0,max:100000,def:60},
   {id:'inv',l:'投資（股票、基金、ETF、投資型保單）',u:'萬',s:10,min:0,max:100000,def:200},
+  {id:'dvp',live:1,l:'其中：配息基金的本金（已包含在上面「投資」裡）',u:'萬',s:10,min:0,max:100000,def:0,h:'白話：配息基金每月配的錢，已經算成收入了，所以它的本金不再用投資報酬率去成長，也不拿來提領，只放著收配息。沒有配息基金就填 0。'},
   {id:'house',l:'不動產（市值）',u:'萬',s:50,min:0,max:100000,def:1800,h:'自住房屋也填，但退休試算不會拿來花。'},
   {id:'debt',l:'貸款餘額（房貸、車貸、信貸合計）',u:'萬',s:10,min:0,max:100000,def:500,h:'目前還沒還的本金。沒有貸款就填 0。'},
   {id:'lm',l:'貸款剩餘期數',u:'月',s:12,min:0,max:480,def:288,h:'剩幾個月就填幾個月，例如還有 20 年＝240。'},
@@ -205,10 +209,13 @@ var STEPS=[
   {id:'h_pen',type:'hdr',l:'🏦 退休金來源（各自選月領或一次領）'},
   {id:'bli_t',type:'chip',on:'月領年金',off:'一次領',l:'勞保老年給付：領取方式',def:1,h:'勞保局網站可試算：年金＝平均月投保薪資×年資×1.55%（或0.775%＋3,000元，擇優）；一次金＝平均月投保薪資×給付月數。'},
   {id:'bli_v',l:'勞保老年給付金額',u:function(){return num('bli_t')==1?'元／月':'萬（一次）'},s:function(){return num('bli_t')==1?1000:10},min:0,max:function(){return num('bli_t')==1?200000:2000},def:12000,h:'沒有勞保就填 0。月領填每月金額，一次領填總額。'},
+  {id:'bli_a',ageOf:1,int:1,l:'勞保：幾歲開始領（一次領＝幾歲領取）',u:'歲',s:1,min:0,max:110,def:'',blank:1,ph:'留空＝退休即領',h:'留空＝退休時就開始領（和以前的算法一樣）。填了才會把「退休到領取」之間的收入算 0，缺口先從現金提領。'},
   {id:'lab_t',type:'chip',on:'月領年金',off:'一次領',l:'勞退（新制個人專戶）：領取方式',def:1,h:'年滿60歲且提繳年資滿15年，可選月退或一次領；未滿15年只能一次領。'},
   {id:'lab_v',l:'勞退可領金額',u:function(){return num('lab_t')==1?'元／月':'萬（一次）'},s:function(){return num('lab_t')==1?1000:10},min:0,max:function(){return num('lab_t')==1?200000:3000},def:10000,h:'可到勞保局 e 化服務試算專戶金額。月領填首期每月金額，一次領填總額。'},
+  {id:'lab_a',ageOf:1,int:1,l:'勞退：幾歲開始領（一次領＝幾歲領取）',u:'歲',s:1,min:0,max:110,def:'',blank:1,ph:'留空＝退休即領',h:'年齡必須是 0 到 110 的整數；到領取年齡之前，這筆收入算 0。'},
   {id:'oth_t',type:'chip',on:'月領年金',off:'一次領',l:'其他退休金（公教、軍警、國民年金、自訂）',def:1,h:'公教、軍警等有自己的退休制度，請依通知書或試算填入；沒有就填 0。'},
   {id:'oth_v',l:'其他退休金金額',u:function(){return num('oth_t')==1?'元／月':'萬（一次）'},s:function(){return num('oth_t')==1?1000:10},min:0,max:function(){return num('oth_t')==1?300000:5000},def:0},
+  {id:'oth_a',ageOf:1,int:1,l:'其他退休金：幾歲開始領（一次領＝幾歲領取）',u:'歲',s:1,min:0,max:110,def:'',blank:1,ph:'留空＝退休即領',h:'年齡必須是 0 到 110 的整數；到領取年齡之前，這筆收入算 0。'},
   {id:'dca',l:'現在每月固定投資',u:'元',s:1000,min:0,max:1000000,def:12000},
   {id:'iy',l:'投資年限（定時定額與現有投資都用這個年數算）',u:'年',s:1,min:0,max:60,def:'',blank:1,ph:'自動：到退休為止',h:'從今天起投資幾年。留空時，用「到退休還有幾年」。超過退休年齡的部分不計入。'},
   {id:'edu',l:'子女教育金（尚需準備）',u:'萬',s:10,min:0,max:10000,def:200,h:'沒有就填 0。'},
@@ -248,13 +255,13 @@ function field(x){
  var h='<div class="f">';
  if(x.type==='text'){h+='<label>'+x.l+'</label><div class="st"><div class="box"><input type="text" style="text-align:left;padding:0 14px;font-size:20px" value="'+esc(D[x.id])+'" oninput="setv(\''+x.id+'\',this.value,true)"></div></div>';return h+'</div>'}
  if(x.type==='chip'){h+='<label>'+x.l+'</label>'+(x.h?'<div class="h">'+x.h+'</div>':'')+'<div class="chips"><button class="chip'+(D[x.id]==1?' on':'')+'" onclick="setv(\''+x.id+'\',1)">'+(x.on||'有')+'</button><button class="chip'+(D[x.id]==0?' on':'')+'" onclick="setv(\''+x.id+'\',0)">'+(x.off||'沒有')+'</button></div>';return h+'</div>'}
- h+='<label>'+x.l+'</label>'+(x.h?'<div class="h">'+x.h+'</div>':'')+'<div class="st"><button onclick="bump(\''+x.id+'\',-1)">−</button><div class="box"><input id="in_'+x.id+'" type="number" inputmode="decimal" placeholder="'+(x.ph||'')+'" value="'+(D[x.id]===''||D[x.id]==null?'':D[x.id])+'" oninput="setv(\''+x.id+'\',this.value,true)"><span class="u">'+gv(x,'u')+'</span></div><button onclick="bump(\''+x.id+'\',1)">＋</button></div></div>';
+ h+='<label>'+x.l+'</label>'+(x.h?'<div class="h">'+x.h+'</div>':'')+'<div class="st"><button onclick="bump(\''+x.id+'\',-1)">−</button><div class="box"><input id="in_'+x.id+'" type="number" inputmode="decimal" placeholder="'+(x.ph||'')+'" value="'+(D[x.id]===''||D[x.id]==null?'':D[x.id])+'" oninput="setv(\''+x.id+'\',this.value,true)" onchange="this.value=(D[\''+x.id+'\']===\'\'||D[\''+x.id+'\']==null)?\'\':D[\''+x.id+'\']"><span class="u">'+gv(x,'u')+'</span></div><button onclick="bump(\''+x.id+'\',1)">＋</button></div>'+(x.ageOf?'<div class="ahint" id="ah_'+x.id+'">'+ageHint(x.id)+'</div>':'')+(x.live?'<div class="ahint" id="lv_'+x.id+'">'+liveH(x.id)+'</div>':'')+'</div>';
  return h}
 function gv(x,k){return typeof x[k]==='function'?x[k]():x[k]}
 function byId(id){for(var i=0;i<ALL.length;i++)if(ALL[i].id===id)return ALL[i]}
-function bump(id,dir){var x=byId(id);var v=num(id)+dir*gv(x,'s');if(x.blank&&!has(id)&&dir<0)v=0;v=clamp(Math.round(v*100)/100,x.min,gv(x,'max'));D[id]=v;var e=document.getElementById('in_'+id);if(e)e.value=v;touched();}
-function setv(id,v,quiet){var x=byId(id);if(x.type==='text'){D[id]=v}else if(x.type==='chip'){D[id]=v}else{D[id]=v===''?(x.blank?'':0):clamp(parseFloat(v)||0,x.min,gv(x,'max'))}touched();if(!quiet)drawFill()}
-function touched(){if(demo){demo=false;document.getElementById('demoBadge').style.display='none'}save();var m=document.getElementById('miniScore');if(m)m.innerHTML=miniHtml();var lh=document.getElementById('loanHint');if(lh)lh.innerHTML=loanHint();var ih=document.getElementById('infHint');if(ih)ih.innerHTML=infHint()}
+function bump(id,dir){var x=byId(id);var v=num(id)+dir*gv(x,'s');if(x.blank&&!has(id)&&dir<0)v=0;if(x.ageOf&&!has(id))v=RETA();v=clamp(Math.round(v*100)/100,x.min,gv(x,'max'));D[id]=v;var e=document.getElementById('in_'+id);if(e)e.value=v;touched();}
+function setv(id,v,quiet){var x=byId(id);if(x.type==='text'){D[id]=v}else if(x.type==='chip'){D[id]=v}else{D[id]=v===''?(x.blank?'':0):(function(q){q=clamp(parseFloat(v)||0,x.min,gv(x,'max'));return x.int?Math.round(q):q})()}touched();if(!quiet)drawFill()}
+function touched(){if(demo){demo=false;document.getElementById('demoBadge').style.display='none'}save();var m=document.getElementById('miniScore');if(m)m.innerHTML=miniHtml();var lh=document.getElementById('loanHint');if(lh)lh.innerHTML=loanHint();var ih=document.getElementById('infHint');if(ih)ih.innerHTML=infHint();['bli_a','lab_a','oth_a'].forEach(function(k){var e=document.getElementById('ah_'+k);if(e)e.innerHTML=ageHint(k)});['enw','enw_e','dvm','dvp'].forEach(function(k){var e=document.getElementById('lv_'+k);if(e)e.innerHTML=liveH(k)})}
 function miniHtml(){var R=calc();return '目前健康分數 <b style="color:'+R.col+'">'+R.score+'</b> 分　'+R.face+' '+R.level}
 function drawFill(){
  var s=STEPS[step],h='<div class="mini" id="miniScore">'+miniHtml()+'</div><div class="card"><div class="dots">';
@@ -269,25 +276,67 @@ function drawFill(){
  h+='</div><div class="nav" style="margin-top:14px"><button class="btn g" style="font-size:15px;padding:10px" onclick="clearAll()">清空重填</button><button class="btn g" style="font-size:15px;padding:10px" onclick="resetDemo()">回到範例</button></div>';
  document.getElementById('fill').innerHTML=h;window.scrollTo(0,0)}
 function go(d){step=clamp(step+d,0,STEPS.length-1);drawFill()}
-function clearAll(){if(!confirm('確定清空所有欄位？（資料只存在這台裝置）'))return;D={};ALL.forEach(function(x){D[x.id]=x.type==='text'?'':(x.type==='chip'?0:0)});['age','ret','life'].forEach(function(k){D[k]=byId(k).def});['cpi','ror1','ror2','iy'].forEach(function(k){D[k]=''});demo=false;document.getElementById('demoBadge').style.display='none';save();step=0;drawFill();toast('已清空')}
+function clearAll(){if(!confirm('確定清空所有欄位？（資料只存在這台裝置）'))return;D={};ALL.forEach(function(x){D[x.id]=x.type==='text'?'':(x.type==='chip'?0:0)});['age','ret','life'].forEach(function(k){D[k]=byId(k).def});['cpi','ror1','ror2','iy','bli_a','lab_a','oth_a','enw_e'].forEach(function(k){D[k]=''});demo=false;document.getElementById('demoBadge').style.display='none';save();step=0;drawFill();toast('已清空')}
 function resetDemo(){D=defaults();demo=true;document.getElementById('demoBadge').style.display='';save();step=0;drawFill();toast('已回到範例資料')}
 function show(w){document.getElementById('fill').style.display=w==='fill'?'block':'none';document.getElementById('res').style.display=w==='res'?'block':'none';document.getElementById('tabFill').className='tab'+(w==='fill'?' on':'');document.getElementById('tabRes').className='tab'+(w==='res'?' on':'');if(w==='res')drawReport();else drawFill();window.scrollTo(0,0)}
 
 /* ===== 計算 ===== */
 function iyEff(ret){var y=has('iy')?num('iy'):Math.max(ret-num('age'),0);return Math.min(y,Math.max(ret-num('age'),0))}
+function incT(){return num('inc')+passMon()}
+function invG(){return Math.max(num('inv')-Math.min(num('dvp'),num('inv')),0)}
+function enwE(){return has('enw_e')?num('enw_e'):105}
+function enwOn(a){return a<=enwE()}
+function passMonAt(a){return (enwOn(a)?num('enw')/12:0)+num('dvm')}
+function passMon(){return (enwOn(num('age'))?num('enw')/12:0)+num('dvm')}
+function passX(a){return ((enwOn(a)?num('enw'):0)+num('dvm')*12)/10000}
+function liveH(id){
+ if(id==='enw'){var m=num('enw')/12;return num('enw')>0?'每年 <b>'+fmt(num('enw'))+'</b> 元 ＝ 每月約 <b>'+fmt(m)+'</b> 元，已加進每月收入。'+(has('enw_e')||1?'領到 <b>'+enwE()+'</b> 歲（約民國 '+(rocNow()+enwE()-num('age'))+' 年）為止，之後不再算。':''):'目前沒有，不計入。'}
+ if(id==='enw_e')return enwE()<num('age')?'<b class="w">這比你現在的年齡還小，視為已領完，不計入。</b>':(enwE()<RETA()?'<b class="o">在退休前就領完，退休後不再算這筆。</b>':(enwE()<num('life')?'領到 '+enwE()+' 歲（民國 '+(rocNow()+enwE()-num('age'))+' 年），規劃到 '+num('life')+' 歲，最後 '+(num('life')-enwE())+' 年沒有這筆收入。':'領到 '+enwE()+' 歲，超過規劃壽命 '+num('life')+' 歲，整個規劃期間都有。'))
+ if(id==='dvm')return num('dvm')>0?'每月 <b>'+fmt(num('dvm'))+'</b> 元，已加進每月收入，一年約 '+fmt(num('dvm')*12)+' 元。退休後仍持續（金額固定）。':'目前沒有，不計入。'
+ if(id==='dvp'){if(num('dvp')>num('inv'))return '<b class="w">本金超過「投資」總額 '+fmt(num('inv'))+' 萬，系統最多只扣到投資總額。</b>';return num('dvp')>0?'本金 <b>'+fmt(Math.min(num('dvp'),num('inv')))+'</b> 萬只收配息，不再成長、也不提領。其餘投資 '+fmt(invG())+' 萬照報酬率成長。':'沒有配息基金，不調整。'}
+ return ''}
+function RETA(){return Math.max(num('ret'),num('age'))}
 function pM(k){return num(k+'_t')==1?num(k+'_v'):0}
 function pL(k){return num(k+'_t')==1?0:num(k+'_v')}
 function penM(){return pM('bli')+pM('lab')+pM('oth')}
 function penL(){return pL('bli')+pL('lab')+pL('oth')}
+/* 領取年齡：留空＝退休即領；早於退休也視為退休時才開始算（退休前收入不計入） */
+function srcAge(k,ret){return Math.max(has(k+'_a')?num(k+'_a'):ret,ret)}
+function penAt(a,ret){var t=0;['bli','lab','oth'].forEach(function(k){if(srcAge(k,ret)<=a)t+=pM(k)});return t}
+var SRCN={bli:'勞保',lab:'勞退',oth:'其他退休金'};
+function srcList(ret){var o=[];['bli','lab','oth'].forEach(function(k){if(num(k+'_v')>0)o.push({k:k,nm:SRCN[k]+(num(k+'_t')==1?'年金':'一次金'),a:srcAge(k,ret),m:num(k+'_t')==1})});return o}
+function ageHint(id){var k=id.slice(0,-2),age=num('age'),ret=RETA(),life=Math.max(num('life'),ret+1),nm=SRCN[k];
+ function Y(a){return '民國 '+(rocNow()+a-age)+' 年'}
+ if(!has(id))return '目前留空：退休時（'+ret+' 歲，'+Y(ret)+'）就開始領。';
+ var v=num(id),h='<b>'+v+' 歲開始領（約'+Y(v)+'）</b>。';
+ if(v<age)h+='<br>這比你現在的年齡還小，視為已經在領；試算仍從退休起算。';
+ else if(v<ret)h+='<br><b class="o">早於退休年齡</b>：退休時已經在領，試算與「留空」相同。';
+ else if(v===ret)h+='<br>剛好退休就領。';
+ else if(v>=life)h+='<br><b class="w">超過規劃年齡 '+life+' 歲，這筆不會領到。</b>';
+ else h+='<br><b class="w">退休後要等 '+(v-ret)+' 年才領</b>，這段收入算 0。';
+ if(k==='bli'&&v>=0&&v<LAW.retAgeLabor)h+='<br><b class="o">請再確認勞保可領年齡</b>（系統內建的法定年齡是 '+LAW.retAgeLabor+' 歲）。';
+ if(k==='lab'&&v<60)h+='<br><b class="o">勞退一般滿 60 歲才能領</b>，請再確認。';
+ return h}
 function sim(o){var age=num('age'),ret=o.ret,life=Math.max(num('life'),ret+1),cpi=ecpi()/100,r1=eror1()/100,r2=num('ror2')/100;
- var spend=Math.max(o.rmon-penM(),0)*12/10000,contrib=o.dca*12/10000,bal=num('cash')+num('inv'),series=[],depl=null,balRet=null;
- for(var a=age;a<=life;a++){if(a===ret)bal+=penL();series.push({a:a,v:bal});if(a===ret)balRet=bal;
-  if(a<ret){bal=bal*(1+r1)+((a-age)<iyEff(ret)?contrib:0)}else{bal=bal*(1+r2)-spend*Math.pow(1+cpi,a-age);if(bal<=0&&depl===null){depl=a+1}if(depl!==null)bal=0}}
- if(balRet===null)balRet=bal;var need=0;for(var a2=ret;a2<life;a2++)need+=spend*Math.pow(1+cpi,a2-age)/Math.pow(1+r2,a2-ret+1);
- return {series:series,depl:depl,balRet:balRet,need:need,ach:need>0?balRet/need:1}}
+ var contrib=o.dca*12/10000,bal=num('cash')+invG(),series=[],depl=null,balRet=null,c=0,v=0;
+ var lumps=srcList(ret).filter(function(x){return !x.m&&x.a<life}),gDC=0,gDV=0,cashOut=null,gEnd=o.gapEnd||0,cashAtRet=0;
+ for(var a=age;a<=life;a++){
+  if(a===ret){c=Math.min(num('cash'),Math.max(bal,0));v=bal-c}
+  if(a>=ret)lumps.forEach(function(x){if(x.a===a){var L=num(x.k+'_v');bal+=L;c+=L}});
+  if(a===ret)cashAtRet=c;
+  series.push({a:a,v:bal,c:a>=ret?c:Math.min(num('cash'),Math.max(bal,0))});if(a===ret)balRet=bal;
+  if(a<ret){bal=bal*(1+r1)+((a-age)<iyEff(ret)?contrib:0)}else{
+   var sp=Math.max((o.rmon-penAt(a,ret))*12/10000*Math.pow(1+cpi,a-age)-passX(a),0);
+   c=c*(1+r2);v=v*(1+r2);var dc=Math.min(c,sp);c-=dc;var dv=sp-dc;v-=dv;bal=c+v;
+   if(gEnd&&a<gEnd){gDC+=dc;gDV+=dv}
+   if(cashOut===null&&c<=0.0000001&&sp>0)cashOut=a+1;
+   if(bal<=0&&depl===null){depl=a+1}if(depl!==null){bal=0;c=0;v=0}}}
+ if(balRet===null)balRet=bal;var need=0;for(var a2=ret;a2<life;a2++)need+=Math.max((o.rmon-penAt(a2,ret))*12/10000*Math.pow(1+cpi,a2-age)-passX(a2),0)/Math.pow(1+r2,a2-ret+1);
+ var pvL=0;lumps.forEach(function(x){if(x.a>ret)pvL+=num(x.k+'_v')/Math.pow(1+r2,x.a-ret)});need=Math.max(need-pvL,0);
+ return {series:series,depl:depl,balRet:balRet,need:need,ach:need>0?balRet/need:1,gDC:gDC,gDV:gDV,cashOut:cashOut,cashAtRet:cashAtRet}}
 function calc(){
  var R={};var age=num('age'),ret=Math.max(num('ret'),age),life=Math.max(num('life'),ret+1);
- var inc=num('inc'),exp=num('exp'),pay=num('pay');
+ var inc=incT(),exp=num('exp'),pay=num('pay');
  var cash=num('cash'),inv=num('inv'),house=num('house'),debt=num('debt');
  var assets=cash+inv+house+num('inv')*0;R.assets=cash+inv+house;R.debt=debt;R.net=R.assets-debt;R.liquid=cash+inv;
  // 1 緊急預備金
@@ -308,8 +357,10 @@ function calc(){
  // 5 退休
  R.asm=true;
  if(R.asm){
- var ret0={ret:ret,dca:num('dca'),rmon:num('rmon')};
+ var sl=srcList(ret),firstAge=sl.length?Math.min.apply(null,sl.map(function(x){return x.a})):ret,gapEnd=(sl.length&&firstAge>ret&&firstAge<life)?firstAge:0;
+ var ret0={ret:ret,dca:num('dca'),rmon:num('rmon'),gapEnd:gapEnd};
  var B=sim(ret0);
+ R.late=sl.filter(function(x){return x.a>ret});R.gap=gapEnd?{from:ret,to:gapEnd,yrs:gapEnd-ret,spend:B.gDC+B.gDV,cash:B.gDC,inv:B.gDV,cashRet:B.cashAtRet,cashOut:B.cashOut,mon:Math.max(num('rmon')-penAt(ret,ret),0)}:null;
  R.series=B.series;R.depl=B.depl;R.balRet=B.balRet;R.retNeed=B.need;R.ach=B.ach;R.retGap=Math.max(B.need-B.balRet,0);
  var yrs=ret-age,fvf=0,r1=eror1()/100,cpi=ecpi()/100;for(var k=0;k<yrs;k++)fvf+=Math.pow(1+r1,k);
  R.extraMon=(R.retGap>0&&fvf>0)?R.retGap/fvf*10000/12:0;
@@ -317,9 +368,9 @@ function calc(){
  R.series2=null;if(R.extraRound>0){var S2=sim({ret:ret,dca:num('dca')+R.extraRound,rmon:num('rmon')});R.series2=S2.series;R.ach2=S2.ach}
  R.delay=null;if(B.ach<1){for(var d=1;d<=10;d++){if(ret+d>=life-1)break;var Sd=sim({ret:ret+d,dca:num('dca'),rmon:num('rmon')});if(Sd.ach>=1){R.delay=d;break}}}
  R.cutTo=null;if(B.ach<1&&num('rmon')>penM()){var lo=penM(),hi=num('rmon');if(sim({ret:ret,dca:num('dca'),rmon:lo}).ach>=1){for(var it=0;it<30;it++){var mid=(lo+hi)/2;if(sim({ret:ret,dca:num('dca'),rmon:mid}).ach>=1)lo=mid;else hi=mid}R.cutTo=Math.floor(lo/1000)*1000}}
- }else{R.series=null;R.ach=null;R.depl=null;R.retNeed=0;R.retGap=0;R.balRet=0;R.extraMon=0;R.extraRound=0;R.series2=null;R.delay=null;R.cutTo=null}
- R.monthNow=Math.max(num('rmon')-penM(),0);
- (function(){var y=iyEff(ret),r=eror1()/100,l0=num('inv'),c=num('dca')*12/10000;var g=Math.pow(1+r,y);R.iyY=y;R.iyLump0=l0;R.iyDca=c*y;R.iyFVl=l0*g;R.iyFVd=r>0?c*(g-1)/r:c*y;R.iyTot=R.iyFVl+R.iyFVd;R.iyPrin=l0+c*y;R.iyAuto=!has('iy')})();
+ }else{R.gap=null;R.late=[];R.series=null;R.ach=null;R.depl=null;R.retNeed=0;R.retGap=0;R.balRet=0;R.extraMon=0;R.extraRound=0;R.series2=null;R.delay=null;R.cutTo=null}
+ var pq=passMonAt(ret)/Math.pow(1+ecpi()/100,ret-age);R.passQ=pq;R.monthNow=Math.max(num('rmon')-penAt(ret,ret)-pq,0);R.monthFull=Math.max(num('rmon')-penM()-pq,0);
+ (function(){var y=iyEff(ret),r=eror1()/100,l0=invG(),c=num('dca')*12/10000;var g=Math.pow(1+r,y);R.iyY=y;R.iyLump0=l0;R.iyDca=c*y;R.iyFVl=l0*g;R.iyFVd=r>0?c*(g-1)/r:c*y;R.iyTot=R.iyFVl+R.iyFVd;R.iyPrin=l0+c*y;R.iyAuto=!has('iy')})();
  // 教育金
  var ey=Math.max(num('eduy'),1),rr=eror1()/100/12,ff=0;for(var q=0;q<ey*12;q++)ff+=Math.pow(1+rr,q);
  R.eduMon=(num('edu')>0)?Math.ceil(num('edu')*10000/ff/100)*100:0;
@@ -355,7 +406,9 @@ function curve(R){var s=R.series;if(s.length<2)return '';var W=640,H=268,pl=48,p
  var area='M'+X(a0).toFixed(1)+','+Y(0).toFixed(1)+' L'+pts.join(' L')+' L'+X(a1).toFixed(1)+','+Y(0).toFixed(1)+' Z';
  var g='<path d="'+area+'" fill="rgba(20,184,166,.18)"/>';
  if(R.series2){var p2=[];R.series2.forEach(function(p){p2.push(X(p.a).toFixed(1)+','+Y(p.v).toFixed(1))});g+='<polyline points="'+p2.join(' ')+'" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round"/>'}
+ if(R.gap){var gx0=X(clamp(R.gap.from,a0,a1)),gx1=X(clamp(R.gap.to,a0,a1));g+='<rect x="'+gx0.toFixed(1)+'" y="'+pt+'" width="'+(gx1-gx0).toFixed(1)+'" height="'+(H-pt-pb)+'" fill="rgba(220,38,38,.10)"/><text x="'+(gx0+3).toFixed(1)+'" y="'+(pt+34)+'" text-anchor="start" font-size="13" font-weight="800" fill="#b91c1c">空窗期 '+R.gap.yrs+' 年</text>'}
  g+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+(R.depl?'#dc2626':'#0f766e')+'" stroke-width="3.5" stroke-linejoin="round"/>';
+ if(R.gap){var cp=[];s.forEach(function(p){if(p.a>=R.gap.from&&p.a<=Math.min(a1,R.gap.to+3))cp.push(X(p.a).toFixed(1)+','+Y(p.c).toFixed(1))});if(cp.length>1)g+='<polyline points="'+cp.join(' ')+'" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="2 5" stroke-linecap="round"/>'}
  for(var i=0;i<=4;i++){var v=mx*i/4,y=Y(v);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#e5eef0"/><text x="'+(pl-6)+'" y="'+(y+5).toFixed(1)+'" text-anchor="end" font-size="13" fill="#5b6785">'+(v>=10000?fmt(v/10000,1)+'億':fmt(v))+'</text>'}
  var ra=clamp(num('ret'),a0,a1);g+='<line x1="'+X(ra).toFixed(1)+'" x2="'+X(ra).toFixed(1)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#ea8a0c" stroke-width="2" stroke-dasharray="6 5"/><text x="'+X(ra).toFixed(1)+'" y="'+(pt+12)+'" text-anchor="'+(ra>(a0+a1)/2?'end':'start')+'" font-size="14" font-weight="800" fill="#ea8a0c"> 退休 民國 '+rocAt(ra)+' 年 </text>';
  if(R.depl){var dx=X(clamp(R.depl,a0,a1));g+='<circle cx="'+dx.toFixed(1)+'" cy="'+Y(0).toFixed(1)+'" r="7" fill="#dc2626"/><text x="'+dx.toFixed(1)+'" y="'+(H-pb-10)+'" text-anchor="end" font-size="14" font-weight="800" fill="#dc2626">約民國 '+rocAt(R.depl)+' 年用完 </text>'}
@@ -428,7 +481,7 @@ function drawReport(){
  h+=kpi('備用金可撐',fmt(R.emMonths,1)+' 個月','建議 6 個月（含貸款還款）',R.emMonths<3?'#dc2626':R.emMonths<6?'#ea8a0c':'#16a34a');
  h+=kpi('貸款負擔',fmt(R.burden*100,0)+'% 月收入','建議不超過 25–30%',R.burden>0.3?'#dc2626':R.burden>0.25?'#ea8a0c':'#16a34a');
  h+='</div><div style="height:14px"></div>';
- h+='<div class="card"><h2>💸 每月的錢都去哪了</h2><div class="lead">每月收入 '+fmt(num('inc'))+' 元</div>'+budgetBar(R)+'</div>';
+ h+='<div class="card"><h2>💸 每月的錢都去哪了</h2><div class="lead">每月收入 '+fmt(incT())+' 元'+(passMon()>0?'（工作 '+fmt(num('inc'))+'＋儲蓄險還本金 '+fmt(num('enw')/12)+'＋配息 '+fmt(num('dvm'))+'）':'')+'</div>'+budgetBar(R)+'</div>';
  // assets donut
  var parts=[{n:'現金存款',v:num('cash'),c:'#14b8a6'},{n:'投資',v:num('inv'),c:'#3b82f6'},{n:'不動產',v:num('house'),c:'#f59e0b'}];
  var aTot=0;parts.forEach(function(p){aTot+=p.v});var ratio=aTot>0?R.debt/aTot*100:0;
@@ -447,9 +500,9 @@ function drawReport(){
  +'<div style="font-size:34px;font-weight:900;color:#0f766e;margin:6px 0">'+wan(R.iyTot)+'</div>'
  +(function(){var t=Math.max(R.iyTot,1),a=R.iyPrin/t*100;return '<div class="bar" style="height:26px;display:flex"><i style="width:'+a.toFixed(1)+'%;background:#3b82f6;border-radius:13px 0 0 13px"></i><i style="width:'+(100-a).toFixed(1)+'%;background:#16a34a;border-radius:0 13px 13px 0"></i></div><div style="display:flex;gap:14px;flex-wrap:wrap;font-weight:800;margin-top:8px"><span style="color:#2563eb">■ 投入本金 '+wan(R.iyPrin)+'</span><span style="color:#16a34a">■ 投資報酬 '+wan(R.iyTot-R.iyPrin)+'</span></div><div style="color:var(--sub);font-size:15px;margin-top:8px">其中：現有投資長大到 '+wan(R.iyFVl)+'，每月投資累積到 '+wan(R.iyFVd)+'。賺到的錢會再拿去滾錢；每月投的錢，算成每年年底才放進去（比實際保守一點）；不含存款與自住房屋。報酬率為假設，實際會波動。</div>'})()+'</div>';
  h+=inv3d(R);
- h+='<div class="card"><h2>🌅 退休夠不夠用</h2>'+(has('ror2')?'':'<div style="padding:8px 12px;border-radius:10px;background:#fff7ed;color:#9a3412;font-weight:800;margin-bottom:8px">未填，退休後報酬率以 0% 計算</div>')+'<div class="lead">退休後每月想花 '+fmt(num('rmon'))+' 元（今天的物價），扣掉年金 '+fmt(penM())+' 元，每月要靠自己準備約 '+fmt(R.monthNow)+' 元。'+(penL()>0?'另有一次領的退休金 '+fmt(penL())+' 萬，已在退休當年加進可用資產。':'')+'</div>';
+ h+='<div class="card"><h2>🌅 退休夠不夠用</h2>'+(has('ror2')?'':'<div style="padding:8px 12px;border-radius:10px;background:#fff7ed;color:#9a3412;font-weight:800;margin-bottom:8px">未填，退休後報酬率以 0% 計算</div>')+'<div class="lead">退休後每月想花 '+fmt(num('rmon'))+' 元（今天的物價），退休時已領年金 '+fmt(penAt(RETA(),RETA()))+' 元'+(passMonAt(RETA())>0?'，另有儲蓄險還本金與配息每月約 '+fmt(passMonAt(RETA()))+' 元（金額固定，約相當今天的 '+fmt(R.passQ)+' 元）'+(num('enw')>0&&enwE()<num('life')?'；儲蓄險還本金領到 '+enwE()+' 歲為止':''):'')+'，每月要靠自己準備約 '+fmt(R.monthNow)+' 元。'+(penM()>penAt(RETA(),RETA())?'年金全部開始領之後，每月年金 '+fmt(penM())+' 元，只需自己準備約 '+fmt(R.monthFull)+' 元。':'')+(penL()>0?'另有一次領的退休金 '+fmt(penL())+' 萬，依各自的領取年齡加進現金（退休前不算）。':'')+'</div>';
  h+='<div style="font-size:15px;color:var(--sub);font-weight:700">退休準備達成率</div><div class="bar" style="height:22px"><i style="width:'+ac.toFixed(0)+'%;background:'+colOf(ac)+'"></i></div><div style="display:flex;justify-content:space-between;font-weight:800"><span style="color:'+colOf(ac)+'">'+fmt(R.ach*100,0)+'%</span><span style="color:var(--sub);font-size:15px">需要 '+wan(R.retNeed)+'　預估 '+wan(R.balRet)+'</span></div>';
- h+='<div class="legend" style="margin-top:8px"><span><i style="background:'+(R.depl?'#dc2626':'#0f766e')+'"></i>目前計畫</span>'+(R.series2?'<span><i style="background:#16a34a"></i>多投入 '+fmt(R.extraRound)+' 元/月後</span>':'')+'<span><i style="background:#ea8a0c"></i>退休年齡</span></div><div style="margin-top:6px">'+curve(R)+'</div><div class="note">折線是「可動用的現金與投資」隨年齡的變化（不含自住房屋）。'+(R.depl?'依目前假設，資產約在 <b>'+rocTxt(R.depl)+'（'+R.depl+' 歲）</b>用完。':'依目前假設，資產可以撐到 <b>'+rocTxt(num('life'))+'（'+num('life')+' 歲）</b>。')+(R.retGap>0&&R.extraMon>0?' 想補足缺口，每月要再多投入約 <b>'+fmt(Math.ceil(R.extraMon/1000)*1000)+' 元</b>。':'')+'</div>'+retNote(R)+'</div>';
+ h+='<div class="legend" style="margin-top:8px"><span><i style="background:'+(R.depl?'#dc2626':'#0f766e')+'"></i>目前計畫</span>'+(R.series2?'<span><i style="background:#16a34a"></i>多投入 '+fmt(R.extraRound)+' 元/月後</span>':'')+'<span><i style="background:#ea8a0c"></i>退休年齡</span>'+(R.gap?'<span><i style="background:#2563eb"></i>其中現金餘額</span><span><i style="background:#fca5a5"></i>空窗期</span>':'')+'</div><div style="margin-top:6px">'+curve(R)+'</div><div class="note">折線是「可動用的現金與投資」隨年齡的變化（不含自住房屋）。'+(R.depl?'依目前假設，資產約在 <b>'+rocTxt(R.depl)+'（'+R.depl+' 歲）</b>用完。':'依目前假設，資產可以撐到 <b>'+rocTxt(num('life'))+'（'+num('life')+' 歲）</b>。')+(R.retGap>0&&R.extraMon>0?' 想補足缺口，每月要再多投入約 <b>'+fmt(Math.ceil(R.extraMon/1000)*1000)+' 元</b>。':'')+'</div>'+retNote(R)+'</div>';
  }
  // protection
  h+=protCard(R);
@@ -529,6 +582,9 @@ function dimNote(R){var d={};R.dim.forEach(function(x){d[x.k]=x.s});var rows=[],
  return cmBox('白話評語',rows,verdict,vs,'分數 75 以上算好、50 到 74 要留意、50 以下優先改善。以上是依你輸入資料做的一般性判斷，不是特定商品建議。')}
 function retNote(R){var ach=R.ach*100,gap=Math.max(R.retNeed-R.balRet,0),rows=[],life=num('life'),a=ach>=100?'g':ach>=75?'o':'r';
  rows.push([a,'達成率 '+kc(a,fmt(ach,0)+'%'),'退休時需要約 '+wan(R.retNeed)+'，照目前計畫預估有 '+wan(R.balRet)+(gap>0?'，'+kc(a,'還差 '+wan(gap))+'。':'，'+kg('足夠')+'。')]);
+ if(R.late&&R.late.length){var G=R.gap,rt=RETA();
+  rows.push([G?'o':'o',ko('領取時間比退休晚'),rt+' 歲退休，但 '+R.late.map(function(x){return x.nm+' '+kb(x.a+' 歲')+' 才開始領'}).join('、')+(G?'，中間 '+rt+' 到 '+(G.to-1)+' 歲共 '+kr(G.yrs+' 年')+'完全沒有退休金，要自己撐'+(passMonAt(RETA())>0?'（儲蓄險還本金與配息每月約 '+fmt(passMonAt(RETA()))+' 元仍會進來，已先扣掉）':'')+'。':'，先領到的只有一部分。')]);
+  if(G){var okc=G.inv<=0.5;rows.push([okc?'g':'r',(okc?kg('現金夠撐空窗期'):kr('現金不夠撐空窗期')),'空窗期生活費要從現金拿出約 '+kc(okc?'g':'o',wan(G.cash))+'（含物價上漲），退休時現金約 '+wan(G.cashRet)+'。'+(okc?'現金足夠，不必動到投資。':'現金'+(G.cashOut?'約在 '+kr(G.cashOut+' 歲')+'用完，':'')+'不夠的約 '+kr(wan(G.inv))+'要動用投資（也會動到緊急預備金），請提早規劃。')])}}
  if(R.depl)rows.push(['r',kr('錢會提早用完'),'依目前假設，資產約在 '+kr(R.depl+' 歲')+'用完'+(life>R.depl?'，比你預估活到的 '+life+' 歲'+kr('早 '+(life-R.depl)+' 年')+'。':'。')]);
  else rows.push(['g',kg('錢撐得夠久'),'依目前假設，資產可以撐到 '+kg(life+' 歲以後')+'。']);
  if(gap>0){var o=[];if(R.extraMon>0)o.push(kb('每月多投入約 '+fmt(Math.ceil(R.extraMon/1000)*1000)+' 元'));o.push(kb('延後 1 到 3 年退休')+'（多存幾年、少領幾年）');o.push(kb('降低退休後每月想花的錢'));
@@ -548,7 +604,7 @@ function budgetNote(R,inc,life,pay,inv,rest){if(inc<=0)return '';
  var vst,verdict;
  if(R.surplus<0){vst='r';verdict='結論：目前是赤字，先止血再談投資。'}else if(pp>30||lp>60){vst='r';verdict='結論：支出偏重，先壓低「'+(pp>30?'貸款':'生活費')+'」，再增加投資。'}else if(sv>=20){vst='g';verdict='結論：每月能存下 '+sv+'%（含投資），達到建議的 20% 以上，整體健康。'}else{vst='o';verdict='結論：每月能存下 '+sv+'%，低於建議的 20%，建議從支出或貸款再擠出一點。'}
  return cmBox('白話評語',L,verdict,vst,'依你輸入的收支做的一般性判斷，不是特定商品建議。標準（貸款 25–30%、儲蓄 20% 以上）引用頁面上原有的健檢標準；投資 10%、生活費 50%／60% 是一般經驗門檻。')}
-function budgetBar(R){var inc=num('inc');if(inc<=0)return '';var life=num('exp'),pay=num('pay'),inv=Math.min(num('dca'),Math.max(R.surplus,0)),rest=Math.max(R.surplus-num('dca'),0);
+function budgetBar(R){var inc=incT();if(inc<=0)return '';var life=num('exp'),pay=num('pay'),inv=Math.min(num('dca'),Math.max(R.surplus,0)),rest=Math.max(R.surplus-num('dca'),0);
  var tot=Math.max(inc,life+pay);function w(v){return (v/tot*100).toFixed(1)+'%'}
  var segs=[['生活',life,'#3b82f6'],['貸款',pay,'#f59e0b'],['投資',inv,'#14b8a6'],['剩餘',rest,'#16a34a']];
  var h=pie3d(segs)+'<div class="legend" style="margin-top:8px">';
@@ -615,8 +671,8 @@ function futureCard(R){var age=num('age'),ret=Math.max(num('ret'),age),life=Math
  hs.forEach(function(y){var v=e*Math.pow(1+c,y);h+='<div class="row"><span class="n" style="width:92px">'+y+' 年後'+(y===ry?'<small style="display:block;font-size:14px;color:#ea8a0c">退休時</small>':'')+'<small style="display:block;font-size:14px;color:#5b6785">民國 '+rocAt(age+y)+' 年</small>'+('')+'</span><span class="b" style="height:18px"><i style="width:'+(v/mx*100).toFixed(0)+'%;background:linear-gradient(90deg,#14b8a6,#0f766e)"></i></span><span class="x" style="width:96px">'+fmt(Math.round(v))+' 元</span></div>'});
  h+='<div class="note">灰色是今天的 '+fmt(e)+' 元。你的實際每月生活花費 '+fmt(ex2)+' 元，'+(ry>0?ry+' 年後（民國 '+rocAt(ret)+' 年，退休時）約要 <b>'+fmt(Math.round(ex2*Math.pow(1+c,ry)))+' 元</b>。':'')+'</div>';
  // asset projection
- var A=num('cash')+num('inv'),dca=num('dca')*12/10000,pts=[],b=A,p=A;
- for(var y=0;y<=Math.max(ry,0);y++){pts.push({y:y,nom:b,real:b/Math.pow(1+c,y),prin:p});b=b*(1+r)+dca;p+=dca}
+ var A=num('cash')+invG(),FP=Math.min(num('dvp'),num('inv')),dca=num('dca')*12/10000,pts=[],b=A,p=A;
+ for(var y=0;y<=Math.max(ry,0);y++){pts.push({y:y,nom:b+FP,real:(b+FP)/Math.pow(1+c,y),prin:p+FP});b=b*(1+r)+dca;p+=dca}
  h+='<div style="font-weight:800;font-size:18px;margin:16px 0 4px">② 照現在的存法，未來你會有多少錢？</div>';
  if(pts.length<2){h+='<div class="note">已到退休年齡，這裡不另外推估累積。</div></div>';return h}
  var W=640,H=262,pl=58,pr=14,pt=14,pb=46,my=0;pts.forEach(function(q){my=Math.max(my,q.nom,q.prin)});if(my<=0)my=1;
@@ -783,3 +839,4 @@ load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)
 </script>
 </body>
 </html>
+h:'年齡必須是 0 到 110 的整數；到領取年齡之前，這筆收入算 0。'

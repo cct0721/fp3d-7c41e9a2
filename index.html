@@ -451,7 +451,7 @@ function drawReport(){
  h+='<div class="card"><h2>🎁 傳承與稅（資訊提醒）</h2>';
  h+='<div class="lead">淨資產 '+wan(R.net)+'，對照遺產稅免稅額：</div>';
  h+='<div class="grid"><div class="kpi"><div class="k">今年（115年）</div><div class="v" style="font-size:22px">'+LAW.estate115+' 萬</div><div class="d">贈與每人每年 '+LAW.gift115+' 萬</div></div><div class="kpi"><div class="k">明年（116年）</div><div class="v" style="font-size:22px">'+LAW.estate116+' 萬</div><div class="d">贈與每人每年 '+LAW.gift116+' 萬</div></div></div>';
- h+='<div style="font-weight:800;margin-top:10px;color:'+(R.estOver>0?'#ea8a0c':'#16a34a')+'">'+(R.estOver>0?'淨資產超過 116 年免稅額約 '+wan(R.estOver)+'，可考慮分年贈與（約 '+R.giftYears+' 年）、保險或信託規劃。':'目前淨資產未超過免稅額，暫時不需為遺產稅特別規劃。')+(num('will')?'':' 也建議評估遺囑，避免依法定比例分配不符心意。')+'</div>';
+ h+='<div style="font-weight:800;margin-top:10px;color:'+(R.estOver>0?'#ea8a0c':'#16a34a')+'">'+(R.estOver>0?'淨資產 '+wan(R.net)+'，比 116 年遺產稅免稅額 '+LAW.estate116+' 萬多 '+wan(R.estOver)+'。可考慮分年贈與（約 '+R.giftYears+' 年）、保險或信託規劃。':'目前淨資產未超過免稅額，暫時不需為遺產稅特別規劃。')+(num('will')?'':' 也建議評估遺囑，避免依法定比例分配不符心意。')+'</div>';
  h+='<div class="note">此處只比較淨資產與免稅額，未計入配偶、子女等各項扣除額，實際稅額請與會計師或地政、國稅機關確認。</div></div>';
  h+='<div class="sech" style="font-size:22px;font-weight:900;margin:18px 4px 8px">🔧 缺口怎麼補？實務解決方案</div>'+solutions(R)+'<div class="note">以上為規劃概念與試算，不指定任何公司或商品；實際做法請依個人狀況與專業顧問討論。</div>';
  // actions

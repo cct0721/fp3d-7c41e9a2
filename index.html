@@ -272,7 +272,7 @@ var STEPS=[
   {id:'h3',type:'hdr',l:'🏥 住院醫療'},
   {id:'hday',l:'住院日額（每天給付）',u:'元',s:500,min:0,max:50000,def:2000},
   {id:'hreal',l:'實支實付：每次住院醫療上限',u:'萬',s:5,min:0,max:1000,def:30,h:'依收據報銷的額度，多張可合計。'},
-  {id:'h4',type:'hdr',l:'🎗️ 重大疾病與癌症'},
+  {id:'h4',type:'hdr',l:'🎗️ 重大傷病'},
   {id:'cri',l:'重大疾病：確診一次金',u:'萬',s:10,min:0,max:10000,def:100},
   {id:'can',l:'癌症：一次金或療程給付合計',u:'萬',s:10,min:0,max:10000,def:50},
   {id:'h5',type:'hdr',l:'♿ 失能與長照'},
@@ -637,7 +637,7 @@ function bindDrag(id){var sc=document.getElementById('sc_'+id);if(!sc||sc._b)ret
 function gap3d(R){var rows=gapRows(R),T=[];
  rows.forEach(function(g){var p=g.need>0?clamp(g.have/g.need,0,1):1,gap=Math.max(g.need-g.have,0);
   T.push({parts:[{frac:Math.max(p,0.02),col:C_HAVE}].concat(gap>0?[{frac:1-p,col:C_GAP}]:[]),
-   lab:g.ic+'<br><span style="font-size:13px;color:#1f2a44">'+({'退休準備':'退休','身故':'身故','住院醫療':'住院','重大疾病與癌症':'重疾','失能':'失能','長期照顧':'長照','教育金':'教育','緊急備用金':'備用金'}[g.n.replace(/（.*$/,'')]||g.n.slice(0,3))+'</span><br><span style="color:'+(gap>0?'#dc2626':'#16a34a')+'">'+(gap>0?'缺 '+wan(gap):'夠 ✓')+'</span>'})});
+   lab:g.ic+'<br><span style="font-size:13px;color:#1f2a44">'+({'退休準備':'退休','身故':'身故','住院醫療':'住院','重大傷病':'重傷','失能':'失能','長期照顧':'長照','教育金':'教育','緊急備用金':'備用金'}[g.n.replace(/（.*$/,'')]||g.n.slice(0,3))+'</span><br><span style="color:'+(gap>0?'#dc2626':'#16a34a')+'">'+(gap>0?'缺 '+wan(gap):'夠 ✓')+'</span>'})});
  var GA=gapAns(R);return '<div class="card tilt">'+QA('🧊','哪些項目還有缺口？',GA.n?GA.n+' 項不足，最大缺口是「'+GA.top.n+'」，約 '+wan(GA.top.gap)+'。':'各項目前都已足夠。',GA.n?'o':'g')+'<div class="lead">每座塔的高度＝這一項「需要」的 100%。綠色是已準備的，紅色斜線是缺的。可左右拖曳或按鈕轉動。</div>'+scene3d('gap',T,170)+'<div class="lg3"><span><b style="background:#14b8a6"></b>已準備</span><span><b style="background:#f87171"></b>缺口</span></div><div style="font-size:14px;color:var(--sub);margin-top:6px">塔高只表示比例，實際金額看下面的橫條與文字。</div></div>'}
 function inv3d(R){var t=Math.max(R.iyTot,1);return '<div class="card tilt">'+QA('🧊','投入本金與投資報酬，各占多少？','報酬約占總額 '+fmt(Math.max(R.iyTot-R.iyPrin,0)/Math.max(R.iyTot,1)*100,0)+'%，本金 '+wan(R.iyPrin)+'。','n')+'<div class="lead">藍色是投入本金，綠色是投資報酬（高度＝總額的 100%）。</div>'+scene3d('inv',[{parts:[{frac:R.iyPrin/t,col:C_BLUE},{frac:Math.max(1-R.iyPrin/t,0),col:C_GRN}],lab:'合計 '+wan(R.iyTot)+'<br><span style="color:#2563eb">本金 '+wan(R.iyPrin)+'</span><br><span style="color:#16a34a">報酬 '+wan(R.iyTot-R.iyPrin)+'</span>'}],170)+'</div>'}
 document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;var c=e.target.closest&&e.target.closest('.tilt');document.querySelectorAll('.tilt').forEach(function(el){if(el!==c){el.style.transform='';return}var r=el.getBoundingClientRect();var px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;el.style.transform='perspective(1000px) rotateX('+(-py*4).toFixed(2)+'deg) rotateY('+(px*5).toFixed(2)+'deg)'})});
@@ -858,7 +858,7 @@ function solutions(R){var h='';var any=false;
  var PS={
  '身故（家庭責任）':[['用「保障期間」概念補缺口','保額對應貸款與子女養育到獨立的期間，隨貸款下降逐年檢討；以需求期間而非終身來設計（規劃概念，非商品推薦）。'],['先降低負債','每還掉 100 萬負債，身故需求就少 100 萬。'],['安排保險金的用途','指定受益人，考慮信託或分期給付，確保錢用在家人身上。']],
  '住院醫療（每次）':[['檢查日額與實支實付是否重疊','實支實付看每次上限與是否含手術、自費項目；日額看每日金額與天數。'],['備一筆小額醫療預備金','病房差額與自費醫材通常不大，可由緊急預備金支應。'],['留意續保與保障年期','醫療保障通常逐年續保，年紀大後保費上升，要把保費納入退休支出。']],
- '重大疾病與癌症':[['以「自費治療＋收入中斷」估保額','重點是治療期間的收入缺口與健保未給付項目，不只是醫療費。'],['檢查給付條件','看確診條件、是否分次給付、有無等待期與疾病定義。'],['用預備金補短期缺口','先確保緊急預備金足夠，再看是否需要增加保障。']],
+ '重大傷病':[['以「自費治療＋收入中斷」估保額','重點是治療期間的收入缺口與健保未給付項目，不只是醫療費。'],['檢查給付條件','看確診條件、是否分次給付、有無等待期與疾病定義。'],['用預備金補短期缺口','先確保緊急預備金足夠，再看是否需要增加保障。']],
  '失能（收入中斷）':[['優先補「每月給付」','失能的風險是每月收入中斷，月給付比一次金更貼近需求，並看保障到幾歲。'],['了解勞保失能年金門檻','需達失能等級 1 至 7 級且工作能力減損 70% 以上才能領年金，輕中度失能多為一次金，可能不夠。'],['檢查團險與公司福利','先確認公司有沒有失能或職災相關保障，再補不足的部分。']],
  '長期照顧':[['以「每月缺口」概念評估','每月照顧費減去政府長照服務與家人分擔後，剩下的就是要自備的部分。'],['留意給付條件與年限','看失能判定標準、是否含失智、給付領到幾年或終身。'],['提早申請與規劃照顧方式','了解長照服務的申請流程，並與家人先討論照顧分工與預備金。']]};
  R.prot.forEach(function(p){if(p.gap>0.5){var o=(PS[p.k]||[]).map(function(x,i){return opt('@',x[0],x[1],i==2?'#2563eb':'')}).join('');card(p.k+'缺口：約 '+wan(p.gap),'需要約 '+wan(p.need)+'，社會保險與保單合計約 '+wan(p.priv+p.soc)+'。',o)}});
@@ -925,7 +925,7 @@ function protCalc(R,years){var T=LAW,soc=num('soc')==1,lbs=num('lbs'),lby=num('l
  P.push({k:'住院醫療（每次）',ic:'🏥',need:medNeed,priv:num('hday')*T.stay/10000+num('hreal'),soc:0,
   basis:'假設一次住院：健保自付上限 '+T.copayEvt+' 萬（民國115年）＋單人房差額約 '+fmt(T.ward)+' 元×'+T.stay+' 天＋自費項目約 '+T.selfpay+' 萬（假設）。給付＝日額×'+T.stay+' 天＋實支實付上限。'});
  var cNeed=T.canSelf+inc*T.canMonths/10000;
- P.push({k:'重大疾病與癌症',ic:'🎗️',need:cNeed,priv:num('cri')+num('can'),soc:0,
+ P.push({k:'重大傷病',ic:'🎗️',need:cNeed,priv:num('cri')+num('can'),soc:0,
   basis:'假設：自費治療約 '+T.canSelf+' 萬（較重情境）＋治療期間 '+T.canMonths+' 個月收入減少。給付＝重大疾病一次金＋癌症給付（可能重疊，未重複扣除）。'});
  var dNeed=Math.max(exp*12*dyrs/10000-R.liquid,0);
  P.push({k:'失能（收入中斷）',ic:'♿',need:dNeed,priv:num('dis_l')+num('dis_m')*12*dyrs/10000,soc:soc?disM*12*dyrs/10000:0,
@@ -1067,4 +1067,4 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
 </script>
 </body>
- </html>
+   </html>

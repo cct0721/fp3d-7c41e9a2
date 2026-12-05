@@ -84,6 +84,7 @@ details.adv summary{font-weight:800;color:var(--teal);font-size:17px;padding:6px
 .dgt{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:17px}.dst{font-size:14px;font-weight:800;color:#b45309}
 .dgv{font-size:30px;font-weight:900;color:#0f766e;line-height:1.2}.dgv small{font-size:15px;margin-left:8px;color:#475569;font-weight:800}
 .dgd{font-size:14.5px;color:#475569;line-height:1.5}
+.dverd{margin-top:10px;padding:12px;border-radius:14px;border:3px solid;display:flex;gap:12px;align-items:center;break-inside:avoid}.dvt{flex:none;color:#fff;font-size:26px;font-weight:900;border-radius:12px;padding:6px 18px}.dvx{font-size:18px;font-weight:900;line-height:1.5}
 .dtot{margin-top:10px;padding:12px;border-radius:14px;background:#ecfeff;border:2px solid #0891b2;font-size:19px;font-weight:900;color:#0f172a}.dtot b{color:#0f766e;font-size:24px}
 .pvr{background:#fff;border-radius:14px;padding:10px 12px;margin:10px 0;box-shadow:0 3px 0 #cfd9dc,0 6px 12px rgba(15,60,70,.08);break-inside:avoid}
 .pvt{font-weight:900;font-size:17px;margin-bottom:2px}.pvl{display:flex;justify-content:space-between;font-size:15px;font-weight:800;color:#475569}.pvl b{font-size:19px}
@@ -418,6 +419,8 @@ function dreamCard(R){var D0=dreamCalc(R),h='<div class="card">'+QA('🌈','想�
  D0.G.forEach(function(g){var st='';for(var i=0;i<5;i++)st+=i<g.star?'★':'☆';
   h+='<div class="dgl"><div class="dgt"><b>'+g.ic+' '+g.n+'</b><span class="dst">重要度 '+st+'</span></div><div class="dgv">'+wan(g.pv)+'<small>今天要準備</small></div><div class="dgd">'+(g.y>0?g.y+' 年後（民國 '+(rocNow()+g.y)+' 年）需要 '+wan(g.amt):'現在就要有 '+wan(g.amt))+'。'+g.note+'</div></div>'});
  h+='<div class="dtot">全部目標今天合計 <b>'+wan(D0.tot)+'</b><div style="font-size:14.5px;font-weight:700;color:#475569;margin-top:4px">目前現金＋投資 '+wan(R.liquid)+'。這裡沒算以後每月繼續投入的錢，只是對照用。</div></div>';
+ var vOk=R.liquid>=D0.tot,vc=vOk?'#15803d':'#dc2626';
+ h+='<div class="dverd" style="border-color:'+vc+';background:'+(vOk?'#ecfdf5':'#fef2f2')+'"><span class="dvt" style="background:'+vc+'">'+(vOk?'夠':'不夠')+'</span><span class="dvx" style="color:'+vc+'">'+(vOk?'目前現金＋投資 '+wan(R.liquid)+'，比全部目標今天要準備的 '+wan(D0.tot)+'，多出 '+wan(R.liquid-D0.tot)+'。':'目前現金＋投資 '+wan(R.liquid)+'，比全部目標今天要準備的 '+wan(D0.tot)+'，還差 '+wan(D0.tot-R.liquid)+'。')+'</span></div>';
  h+='<div class="note">算法：未來金額 ÷（1＋退休前投資報酬率 '+fmt(D0.r1*100,1)+'%）的年數次方，就是今天要準備的錢（以退休前報酬率折算，這是「終值換算現值」的常見算法）。重要度星數與時間軸的分段（2、6、14 年）是依常見順序自訂的經驗值：先保命的錢，再到近期目標，最後長期，不是法規。旅遊基金目前不影響退休試算。</div></div>';
  return h}
 function planCalc(R){var needT=0,haveT=0;R.prot.forEach(function(p){if(p.need>0){needT+=p.need;haveT+=Math.min(Math.max(p.priv+p.soc,0),p.need)}});

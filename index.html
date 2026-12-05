@@ -112,6 +112,16 @@ details.adv summary{font-weight:800;color:var(--teal);font-size:17px;padding:6px
 .card h2{break-after:avoid}
 /* report */
 #report{background:#f2f6f7;border-radius:22px;padding:6px}
+.sumpage{position:relative;z-index:7}
+.smh{font-size:20px;font-weight:900;color:#0f766e;margin:12px 0 4px}
+.smr{background:#fff;border-radius:14px;padding:7px 10px;margin:5px 0;box-shadow:0 3px 0 #cfd9dc;break-inside:avoid;display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:16px}
+.smt,.smw{color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:900;white-space:nowrap}
+.smd{flex:1 1 100%;font-size:15px;font-weight:700;line-height:1.45;color:#334155}
+.smb{background:#eff6ff;border-left:8px solid #2563eb;flex-wrap:nowrap;align-items:flex-start}
+.smn{flex:none;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px}
+.smx{flex:1;min-width:0}.smx .smw{margin-left:8px;display:inline-block}.smx .smd{margin-top:4px}
+.smf{background:#f0fdf4;border-radius:14px;padding:9px 12px;font-size:16px;font-weight:800;line-height:1.6}
+.cover{position:relative;z-index:7;overflow:hidden;border-radius:24px;color:#fff;background:linear-gradient(160deg,#064e47 0%,#0f766e 58%,#14b8a6 125%);padding:24px 20px 0;margin-bottom:16px;min-height:620px;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(15,118,110,.25)}.cvtop{display:flex;align-items:center;gap:12px}.cvlogo{flex:0 0 auto;width:84px;height:84px;background:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:6px}.cvlogo img{width:100%;height:100%;object-fit:contain}.cvsig{font-size:17px;font-weight:800;line-height:1.35}.cvmid{margin-top:36px}.cvk{font-size:18px;font-weight:700;letter-spacing:.2em;opacity:.9}.cover h1{font-size:46px;font-weight:900;line-height:1.15;margin:6px 0 0;letter-spacing:.04em;color:#fff}.cvbar{width:84px;height:6px;border-radius:3px;background:#a7f3d0;margin:16px 0 18px}.cvrow{display:flex;align-items:baseline;gap:12px;font-size:22px;margin:6px 0}.cvrow span{font-size:16px;opacity:.85;min-width:44px}.cvrow b{font-weight:800}.cvart{margin:auto -20px 0}@media(max-width:400px){.cover h1{font-size:40px}.cvsig{font-size:16px}}
 .rh{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px}
 .rh h1{font-size:25px;font-weight:900}.rh p{opacity:.92;font-size:15px}
 .hero{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -184,6 +194,9 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#e0f7f4 0,#f2f6f7 60%)}
  html,body{background:#fff!important}
  .ftline{display:none!important}
  .prh{display:block;position:fixed;top:-12mm;left:0;right:0;font-size:11pt;font-weight:800;color:#0f766e;border-bottom:2px solid #14b8a6;padding-bottom:2px}
+ .sumpage{break-before:page;page-break-before:always}
+ .sumpage .smr{padding:4px 9px;margin:3px 0;font-size:14px}.sumpage .smd{font-size:12.5px;line-height:1.35}.sumpage .smh{margin:7px 0 2px;font-size:17px}.sumpage .smf{font-size:13.5px;padding:6px 10px}.sumpage .ans{margin:4px 0;padding:6px 10px;font-size:16px}.sumpage .note{display:none}
+ .cover{box-shadow:none!important;height:228mm;min-height:0;break-after:page;page-break-after:always;break-inside:avoid;margin-bottom:0}
  .card,.kpi,.rh,.hero{transform:none!important;will-change:auto;box-shadow:none!important;border:1px solid #cfd9dc;break-inside:avoid;page-break-inside:avoid;margin-bottom:8mm}
  .card h2,.card .lead{break-after:avoid;page-break-after:avoid}
  .card>div,.card>table,.card>.note,.card .row,.card .p3,.card .sc,.card .lg3,.card svg,.card .kpi{break-inside:avoid;page-break-inside:avoid}
@@ -632,8 +645,34 @@ function ast3d(R,parts){var tot=0;parts.forEach(function(p){tot+=p.v});var mx=Ma
 function dim3d(dim){var T=dim.map(function(d){return {parts:[{frac:Math.max(d.s/100,0.02),col:colset(colOf(d.s))}],lab:d.k+'<br><span style="color:'+colOf(d.s)+'">'+fmt(d.s,0)+'</span>'}});
  return scene3d('dim',T,150,1)}
 
+
+/* ===== 最後一頁：建議與總結 ===== */
+function sumCard(R){var T=sixCalc(R),n=[0,0,0];T.forEach(function(x){n[x.L]++});
+ var GB=gapAns(R),L=actList(R).filter(function(x){return x.m!==12}).slice(0,5);
+ var dr=R.assets>0?R.debtRatio*100:(R.debt>0?100:0);
+ var ST={g:['好',CG],o:['留意',CO],r:['需加強',CR]};
+ var worst=R.dim.slice().sort(function(a,b){return a.s-b.s})[0];
+ var st0=stOf(R.score);
+ function cs(c,t){return '<span style="color:'+c+';font-weight:900">'+t+'</span>'}
+ var concl='整體 '+cs(st0==='g'?CG:st0==='o'?CO:CR,R.score+' 分（滿分 100），'+R.level)+'；'+(L.length?'最優先的調整是'+cs(CR,'「'+L[0].t+'」')+'。':'目前沒有急迫事項，維持現狀並定期檢視即可。');
+ var pts=[];
+ pts.push([n[2]>=3?'r':n[2]>0?'o':'g','體質','六項檢查中，'+n[0]+' 項優良、'+n[1]+' 項良好、'+n[2]+' 項起步。']);
+ pts.push([(R.surplus<0||R.emMonths<3)?'r':(R.emMonths<6||R.saveRate<0.2)?'o':'g','收支與備用金',(R.surplus<0?'每月超支 '+fmt(-R.surplus)+' 元':'每月結餘 '+fmt(R.surplus)+' 元（儲蓄率 '+fmt(R.saveRate*100,0)+'%）')+'，備用金可撐 '+fmt(R.emMonths,1)+' 個月。']);
+ pts.push([dr<50?'g':dr<70?'o':'r','負債','負債占資產 '+fmt(dr,1)+'%（參考值低於 50%）。']);
+ pts.push([GB.n?'o':'g','各項準備缺口',GB.n?'有 '+GB.n+' 項不足，缺口合計約 '+wan(GB.sum)+'。':'各項目前都已足夠。']);
+ if(R.asm)pts.push([R.ach>=1?'g':R.ach>=0.7?'o':'r','退休',R.ach>=1?'夠用，達成率 '+fmt(R.ach*100,0)+'%。':'目前不夠，達成率 '+fmt(R.ach*100,0)+'%，缺口約 '+wan(R.retGap)+'。']);
+ var h='<div class="card sumpage">'+QA('🧭','整體來看，我的財務狀況如何？下一步怎麼調整？',concl,st0)
+ +'<div class="smh">一、現況重點</div>';
+ pts.forEach(function(x){var t=ST[x[0]];h+='<div class="smr" style="border-left:8px solid '+t[1]+'"><span class="smt" style="background:'+t[1]+'">'+t[0]+'</span><b>'+x[1]+'</b><span class="smd">'+x[2]+'</span></div>'});
+ h+='<div class="smh">二、建議行動（先做上面的）</div>';
+ if(!L.length)h+='<div class="smr" style="border-left:8px solid '+CB+';background:#eff6ff"><b>目前沒有急迫事項</b><span class="smd">維持現在的做法，一年後回來檢視。</span></div>';
+ L.forEach(function(x,i){var c=ACOL[x.m];h+='<div class="smr smb"><span class="smn" style="background:'+c+'">'+(i+1)+'</span><div class="smx"><b>'+x.t+'</b><span class="smw" style="background:'+c+'">'+x.m+' 個月內</span><div class="smd">'+x.d+'</div></div></div>'});
+ h+='<div class="smh">三、給您的話</div><div class="smf">財務規劃不是一次就做完。您已經看清楚現況，照上面的順序一項一項調整，就會越來越穩。'+cs(CB,'每年更新一次資料，或在收入、家庭、工作、貸款有大變動時，隨時回來重新檢視這份報告。')+'</div>'
+ +'<div class="note">本頁由您輸入的資料自動整理，數字與前面各頁一致；不構成投資、保險或稅務建議，也不指定任何公司或商品。「幾個月內」是自訂的建議時限，不是法規。</div></div>';
+ return h}
 function drawReport(){
  var R=calc(),h='';var nm=D.name?esc(D.name):'您';
+ h+='<div class="cover"><div class="cvtop"><div class="cvlogo"><img alt="CFP" src="'+WMSRC+'"></div><div class="cvsig">CFP 理財規劃顧問 Peter 專屬報告</div></div><div class="cvmid"><div class="cvk">個人財務規劃</div><h1>財務健檢報告</h1><div class="cvbar"></div><div class="cvrow"><span>客戶</span><b>'+(D.name?esc(D.name):'貴賓')+'</b></div><div class="cvrow"><span>日期</span><b>'+rocToday()+'</b></div></div><div class="cvart"><svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto"><defs><linearGradient id="cvA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g stroke="#fff" stroke-opacity=".18" stroke-width="1"><line x1="0" y1="50" x2="400" y2="50"/><line x1="0" y1="100" x2="400" y2="100"/><line x1="0" y1="150" x2="400" y2="150"/></g><g fill="#fff" fill-opacity=".16"><rect x="24" y="150" width="34" height="60" rx="6"/><rect x="72" y="128" width="34" height="82" rx="6"/><rect x="120" y="136" width="34" height="74" rx="6"/><rect x="168" y="104" width="34" height="106" rx="6"/><rect x="216" y="84" width="34" height="126" rx="6"/><rect x="264" y="60" width="34" height="150" rx="6"/></g><path d="M0 180 C60 170 90 150 140 138 S230 96 290 70 S360 30 400 18 L400 210 L0 210Z" fill="url(#cvA)"/><path d="M0 180 C60 170 90 150 140 138 S230 96 290 70 S360 30 400 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="290" cy="70" r="7" fill="#fff"/><circle cx="290" cy="70" r="14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><g transform="translate(338,64) rotate(-90)"><circle r="34" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="12"/><circle r="34" fill="none" stroke="#a7f3d0" stroke-width="12" stroke-dasharray="150 214" stroke-linecap="round"/></g></svg></div></div>';
  h+='<div class="rh"><h1>'+nm+' 的財務健檢</h1><p>'+rocToday()+(demo?'　·　目前顯示的是範例資料':'')+'</p></div>';
  // hero
  h+='<div class="card hero"><div style="flex:1 1 100%">'+QA('🩺','整體財務健康嗎？','整體 '+R.score+' 分（滿分 100），'+R.level+'。',R.cls==='t-g'?'g':R.cls==='t-o'?'o':'r')+'</div><div class="g">'+gauge(R.score,R.col)+'</div><div class="s"><span class="tag '+R.cls+'">'+R.face+' '+R.level+'</span><div class="say">'+headline(R)+'</div><div class="legend"><span><i style="background:#16a34a"></i>75分以上 良好</span><span><i style="background:#ea8a0c"></i>50–74 留意</span><span><i style="background:#dc2626"></i>50以下 優先改善</span></div></div></div>';
@@ -692,6 +731,7 @@ function drawReport(){
  h+=actCard(R);
  h+=SIXHOW;
  h+=asmCard(R);
+ h+=sumCard(R);
  h+='<div class="note"><b>說明與限制：</b>本頁為依您輸入資料所做的概算，不構成投資、保險或稅務建議，也不代表任何保險商品推薦。報酬、通膨為假設值，實際會變動。投資型商品有盈虧風險。<br>數字依據：遺產稅／贈與稅免稅額取自財政部公告（115年 1,333萬／244萬；116年 1,492萬／273萬，民國 115 年 12 月 1 日 公告）；勞保老年年金法定請領年齡 115 年起為 65 歲（勞保局）。資料只存在這台裝置，不會上傳。</div>';
  document.getElementById('report').innerHTML=h;applyRot();SC3.forEach(bindDrag)}
 function shade(h,f){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;function m(x){return Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f)))}return '#'+((1<<24)+(m(r)<<16)+(m(g)<<8)+m(b)).toString(16).slice(1)}
@@ -968,7 +1008,7 @@ function savePdf(){var rep=document.getElementById('report');if(!rep||!rep.child
  if(typeof html2canvas==='undefined'){toast('離線或被擋，請用「列印」');return}
  toast('正在產生 PDF，請稍候…');
  var PW=1240,PH=1754,MX=60,TOP=130,BOT=1535,CW=PW-2*MX,OPT={scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false};
- var units=[],oldW=rep.style.cssText;rep.style.cssText+=';width:760px;max-width:none;position:absolute;left:-9999px;top:0;';var stl=document.createElement('style');stl.textContent='#report .sixg{grid-template-columns:1fr 1fr 1fr!important}#report .card,#report .kpi,#report .hero,#report .rh{box-shadow:none!important;transform:none!important;will-change:auto!important;border:1px solid #cfd9dc}';document.head.appendChild(stl);var unflat=flatScenes(rep);var restore=function(){rep.style.cssText=oldW;if(stl.parentNode)stl.parentNode.removeChild(stl);unflat()};
+ var units=[],oldW=rep.style.cssText;rep.style.cssText+=';width:760px;max-width:none;position:absolute;left:-9999px;top:0;';var stl=document.createElement('style');stl.textContent='#report .sumpage .smr{padding:4px 9px!important;margin:3px 0!important;font-size:15px!important}#report .sumpage .smd{font-size:13.5px!important;line-height:1.35!important}#report .sumpage .smh{margin:7px 0 2px!important;font-size:18px!important}#report .sumpage .smf{font-size:14.5px!important;padding:6px 10px!important;line-height:1.45!important}#report .sumpage .ans{margin:4px 0 4px!important;padding:6px 10px!important;font-size:17px!important}#report .sumpage h2{margin-bottom:2px!important}#report .sumpage .note{display:none!important}#report .sixg{grid-template-columns:1fr 1fr 1fr!important}#report .cover{min-height:900px;box-shadow:none!important}#report .card,#report .kpi,#report .hero,#report .rh{box-shadow:none!important;transform:none!important;will-change:auto!important;border:1px solid #cfd9dc}';document.head.appendChild(stl);var unflat=flatScenes(rep);var restore=function(){rep.style.cssText=oldW;if(stl.parentNode)stl.parentNode.removeChild(stl);unflat()};
 
  function title(el){var h=el.querySelector&&el.querySelector('h2');return h?h.textContent.replace(/\s+/g,' ').trim():''}
  function walk(el,ttl){var r=el.getBoundingClientRect();if(!r.height||getComputedStyle(el).display==='none')return;
@@ -977,7 +1017,7 @@ function savePdf(){var rep=document.getElementById('report');if(!rep||!rep.child
    kids.forEach(function(c){var cr=c.getBoundingClientRect(),t=cr.top-r.top,b=cr.bottom-r.top;if(b-st>lim&&t>st+5){cuts.push([st,t]);st=t}
     while(b-st>lim){cuts.push([st,st+lim]);st+=lim}});
    if(r.height-st<40&&cuts.length){cuts[cuts.length-1][1]=r.height}else cuts.push([st,r.height])}
-  units.push({el:el,t:ttl,cuts:cuts,h:r.height,keep:el.classList.contains('sech')})}
+  units.push({el:el,t:ttl,cuts:cuts,h:r.height,keep:el.classList.contains('sech'),cover:el.classList.contains('cover'),sum:el.classList.contains('sumpage')})}
  Array.prototype.forEach.call(rep.children,function(el){walk(el,title(el))});
  var pages=[],cur=null,y=0;
  function np(){cur=document.createElement('canvas');cur.width=PW;cur.height=PH;var g=cur.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PH);pages.push(cur);y=TOP;return g}
@@ -988,10 +1028,10 @@ function savePdf(){var rep=document.getElementById('report');if(!rep||!rep.child
   if(!first&&u.t&&y===TOP){g.fillStyle='#0f766e';g.font='bold 32px sans-serif';g.fillText(u.t+'（續）',MX,y+30);y+=52;if(y+h>BOT){h=BOT-y}}
   g.drawImage(c,0,sy,c.width,sh,MX,y,CW,h);y+=h+26}
  function next(){if(i>=units.length)return finish();var u=units[i++];
-  html2canvas(u.el,OPT).then(function(c){var sc=c.height/u.h;
-   if(!u.cuts){put(c,0,c.height,u,true)}else{u.cuts.forEach(function(ct,n){var a=Math.round(ct[0]*sc),b=Math.min(Math.round(ct[1]*sc),c.height);if(b-a>2){if(n>0){g=null}put(c,a,b-a,u,n===0)}})}
+  if(u.sum)g=null;html2canvas(u.el,OPT).then(function(c){var sc=c.height/u.h;
+   if(!u.cuts){put(c,0,c.height,u,true);if(u.cover)g=null}else{u.cuts.forEach(function(ct,n){var a=Math.round(ct[0]*sc),b=Math.min(Math.round(ct[1]*sc),c.height);if(b-a>2){if(n>0){g=null}put(c,a,b-a,u,n===0)}})}
    setTimeout(next,0)},function(e){console.error('SKIP '+e);skipped++;setTimeout(next,0)}).catch(function(e){console.error('PDFERR '+e);restore();toast('產生 PDF 失敗，請改用「列印」')})}
- function finish(){restore();pages.forEach(function(c){try{var g2=c.getContext('2d'),sz=640;g2.save();g2.globalAlpha=.09;g2.drawImage(WMI,(PW-sz)/2,(PH-sz)/2,sz,sz);g2.restore()}catch(e){}});var imgs=pages.map(function(c){var d=c.toDataURL('image/jpeg',0.88).split(',')[1],b=atob(d),u=new Uint8Array(b.length);for(var j=0;j<b.length;j++)u[j]=b.charCodeAt(j);return u});
+ function finish(){restore();pages.forEach(function(c,pi){if(pi===0)return;try{var g2=c.getContext('2d'),sz=640;g2.save();g2.globalAlpha=.09;g2.drawImage(WMI,(PW-sz)/2,(PH-sz)/2,sz,sz);g2.restore()}catch(e){}});var imgs=pages.map(function(c){var d=c.toDataURL('image/jpeg',0.88).split(',')[1],b=atob(d),u=new Uint8Array(b.length);for(var j=0;j<b.length;j++)u[j]=b.charCodeAt(j);return u});
   var parts=[],off=0,xr=[];function add(x){if(typeof x==='string'){var u=new Uint8Array(x.length);for(var j=0;j<x.length;j++)u[j]=x.charCodeAt(j)&255;x=u}parts.push(x);off+=x.length}
   function obj(n,body){xr[n]=off;add(n+' 0 obj\n');add(body);add('\nendobj\n')}
   add('%PDF-1.4\n');var n=imgs.length,kids=[];for(var p=0;p<n;p++)kids.push((3+p*3)+' 0 R');
@@ -1024,4 +1064,4 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
 </script>
 </body>
-</html>
+ </html>

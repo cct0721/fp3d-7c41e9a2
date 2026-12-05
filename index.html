@@ -56,6 +56,24 @@ details.adv{margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
 .hdr{margin:20px 0 4px;padding:8px 12px;border-radius:12px;background:#e6f4f1;color:var(--teal);font-weight:900;font-size:19px}
 .asm{margin-top:16px;border:2px solid #14b8a6;border-radius:16px;padding:12px 12px 4px;background:#f0fdfa}.asm h3{font-size:20px;color:var(--teal);margin-bottom:4px}
 details.adv summary{font-weight:800;color:var(--teal);font-size:17px;padding:6px 0;cursor:pointer}
+
+.six h2{margin-bottom:4px}
+.sixg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.sx{background:#fff;border-radius:16px;padding:12px 12px 10px;box-shadow:0 4px 0 #cfd9dc,0 8px 14px rgba(15,60,70,.12);break-inside:avoid;page-break-inside:avoid;min-width:0}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.sn{font-size:17px;font-weight:900;color:#1f2a44}
+.sg6{color:#fff;font-weight:900;font-size:15px;padding:2px 11px;border-radius:99px;white-space:nowrap}
+.sv{font-size:36px;font-weight:900;line-height:1.15;margin:6px 0 4px;word-break:keep-all}
+.sv small{font-size:17px;font-weight:800;margin-left:3px}
+.sb{height:12px;border-radius:99px;background:#e2e8f0;overflow:hidden}.sb i{display:block;height:100%;border-radius:99px}
+.sr{font-size:14.5px;font-weight:800;color:#334155;margin-top:6px}
+.sc2{font-size:13.5px;color:#475569;margin-top:2px;line-height:1.4}
+.sread{margin-top:12px;padding:12px;border-radius:14px;background:#eef2ff;font-size:17.5px;font-weight:800;color:#1e293b;line-height:1.6}
+.sj{display:inline-block;background:#2563eb;color:#fff;border-radius:8px;padding:1px 9px;margin-right:8px;font-size:15px}
+.sdet{margin-top:10px;font-size:15px;color:#334155;line-height:1.6}.sdet summary{font-weight:900;font-size:16px;padding:8px 0;min-height:44px}
+.sdet p{margin:6px 0}.sf{color:#64748b;font-size:14px}
+@media(max-width:340px){.sixg{grid-template-columns:1fr}}
+@media print{.sixg{grid-template-columns:1fr 1fr}.sx{box-shadow:none;border:1px solid #cfd9dc;border-top-width:8px}}
 /* report */
 #report{background:#f2f6f7;border-radius:22px;padding:6px}
 .rh{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px}
@@ -177,6 +195,7 @@ var STEPS=[
   {id:'enw',live:1,l:'目前每年可領的儲蓄險還本金',u:'元／年',s:10000,min:0,max:5000000,def:0,h:'白話：保單每年固定還給你的錢，算「每年的收入」。沒有就填 0。系統會換算成每月，加進每月收入；預設退休後還會繼續領（金額固定，不隨物價上漲），請確認保單領到幾歲。'},
   {id:'enw_e',live:1,int:1,l:'儲蓄險還本金：領到幾歲',u:'歲',s:1,min:0,max:110,def:105,blank:1,ph:'留空＝105',h:'白話：一般最多領到 105 歲，所以預設 105 歲。你的保單如果更早領完，請改成實際的歲數，超過這個歲數就不再算這筆收入。範圍 0 到 110。'},
   {id:'dvm',live:1,l:'目前每月可領的配息基金金額',u:'元／月',s:1000,min:0,max:1000000,def:0,h:'白話：基金每個月配給你的錢，算「每月的收入」。沒有就填 0。預設退休後仍持續領（金額固定，配息會波動，請保守填）。配息基金的本金請填在第 3 步「配息基金本金」，避免重複計算。'},
+  {id:'opa',live:1,l:'其他被動收入（租金、版稅、利息等）',u:'元／月',s:1000,min:0,max:1000000,def:0,h:'白話：不用上班也會進來的錢，例如房租、版稅、存款利息，一律填「每個月」多少元（年收的請除以 12）。算「每月的收入」。注意：配息基金請填上面的配息欄、儲蓄險還本金請填上面的還本金欄，這裡不要重複填。預設退休後仍持續（金額固定），請保守填。'},
   {id:'exp',l:'每月生活花費',u:'元',s:5000,min:0,max:2000000,def:45000,h:'吃住交通、孩子、孝親等，不含貸款還款（貸款在第 3 步填）。'}]},
  {t:'資產與負債',ic:'🏠',lead:'單位是「萬元」。例如 150 就是 150 萬。',f:[
   {id:'cash',l:'現金與存款',u:'萬',s:10,min:0,max:100000,def:60},
@@ -290,15 +309,53 @@ function incT(){return num('inc')+passMon()}
 function invG(){return Math.max(num('inv')-Math.min(num('dvp'),num('inv')),0)}
 function enwE(){return has('enw_e')?num('enw_e'):105}
 function enwOn(a){return a<=enwE()}
-function passMonAt(a){return (enwOn(a)?num('enw')/12:0)+num('dvm')}
-function passMon(){return (enwOn(num('age'))?num('enw')/12:0)+num('dvm')}
-function passX(a){return ((enwOn(a)?num('enw'):0)+num('dvm')*12)/10000}
+function passMonAt(a){return (enwOn(a)?num('enw')/12:0)+num('dvm')+num('opa')}
+function passMon(){return (enwOn(num('age'))?num('enw')/12:0)+num('dvm')+num('opa')}
+function passX(a){return ((enwOn(a)?num('enw'):0)+(num('dvm')+num('opa'))*12)/10000}
 function liveH(id){
  if(id==='enw'){var m=num('enw')/12;return num('enw')>0?'每年 <b>'+fmt(num('enw'))+'</b> 元 ＝ 每月約 <b>'+fmt(m)+'</b> 元，已加進每月收入。'+(has('enw_e')||1?'領到 <b>'+enwE()+'</b> 歲（約民國 '+(rocNow()+enwE()-num('age'))+' 年）為止，之後不再算。':''):'目前沒有，不計入。'}
  if(id==='enw_e')return enwE()<num('age')?'<b class="w">這比你現在的年齡還小，視為已領完，不計入。</b>':(enwE()<RETA()?'<b class="o">在退休前就領完，退休後不再算這筆。</b>':(enwE()<num('life')?'領到 '+enwE()+' 歲（民國 '+(rocNow()+enwE()-num('age'))+' 年），規劃到 '+num('life')+' 歲，最後 '+(num('life')-enwE())+' 年沒有這筆收入。':'領到 '+enwE()+' 歲，超過規劃壽命 '+num('life')+' 歲，整個規劃期間都有。'))
  if(id==='dvm')return num('dvm')>0?'每月 <b>'+fmt(num('dvm'))+'</b> 元，已加進每月收入，一年約 '+fmt(num('dvm')*12)+' 元。退休後仍持續（金額固定）。':'目前沒有，不計入。'
+ if(id==='opa')return num('opa')>0?'每月 <b>'+fmt(num('opa'))+'</b> 元，已加進每月收入，一年約 '+fmt(num('opa')*12)+' 元。退休後仍持續（金額固定）。':'目前沒有，不計入。'
  if(id==='dvp'){if(num('dvp')>num('inv'))return '<b class="w">本金超過「投資」總額 '+fmt(num('inv'))+' 萬，系統最多只扣到投資總額。</b>';return num('dvp')>0?'本金 <b>'+fmt(Math.min(num('dvp'),num('inv')))+'</b> 萬只收配息，不再成長、也不提領。其餘投資 '+fmt(invG())+' 萬照報酬率成長。':'沒有配息基金，不調整。'}
  return ''}
+function freeCalc(){var age=num('age'),sp=num('exp')+num('pay'),pm=(enwOn(age)?num('enw')/12:0)+num('dvm')+num('opa');
+ var cpi=ecpi()/100,rt=RETA(),pq=passMonAt(rt)/Math.pow(1+cpi,rt-age),rm=num('rmon'),pen=penM();
+ return {pm:pm,sp:sp,now:sp>0?pm/sp*100:null,pq:pq,pen:pen,rm:rm,ret:rm>0?(pen+pq)/rm*100:null,retPass:rm>0?pq/rm*100:null}}
+function freeLv(v){return v===null?['#64748b','無法計算']:v>=100?['#16a34a','達到財務自由']:v>=50?['#16a34a','良好']:['#ea8a0c','起步']}
+function sixCalc(R){var inc=incT(),F=freeCalc(),T=[];
+ function lv(v,a,b,hi){ // hi: higher is better; a=優良 line, b=良好 line
+  if(v===null)return 2;if(hi)return v>=a?0:v>=b?1:2;return v<a?0:v<=b?1:2}
+ var cl=Math.min(num('pay')*12/10000,num('debt')),lq=(num('debt')>0&&num('pay')>0&&cl>0)?R.liquid/cl*100:null;
+ var bu=inc>0?R.burden*100:null,sv=inc>0?R.saveRate*100:null,dr=R.assets>0?R.debtRatio*100:(R.debt>0?100:0);
+ T.push({n:'緊急預備金',v:R.emMonths,t:fmt(R.emMonths,1),u:'個月',L:lv(R.emMonths,6,3,1),ref:'參考值 ≥ 6 個月',calc:fmt(num('cash'))+' 萬 ÷ 月支出 '+fmt(num('exp')+num('pay'))+' 元',bar:Math.min(R.emMonths/6,1),how:'現金存款 ÷ 每月支出（生活花費＋貸款月付）。優良 ≥6、良好 3 到 6、起步 <3 個月。'});
+ T.push({n:'負債比率',v:dr,t:fmt(dr,1),u:'%',L:lv(dr,50,70,0),ref:'參考值 < 50%',calc:'負債 '+fmt(R.debt)+' 萬 ÷ 總資產 '+fmt(R.assets)+' 萬',bar:Math.min(dr/100,1),how:'貸款餘額 ÷ 總資產（含房子與其他資產）。優良 <50%、良好 50 到 70%、起步 >70%。'});
+ T.push({n:'貸款負擔率',v:bu,t:bu===null?'—':fmt(bu,1),u:bu===null?'':'%',L:lv(bu,33.4,45,0),ref:'參考值 ≤ 1/3（33%）',calc:'月付 '+fmt(num('pay'))+' 元 ÷ 月收入 '+fmt(inc)+' 元',bar:bu===null?0:Math.min(bu/100,1),how:'每月貸款還款 ÷ 每月收入。fp3d 的貸款合併計算（不只房貸）。優良 ≤33%、良好 33 到 45%、起步 >45%。'});
+ T.push({n:'淨儲蓄率',v:sv,t:sv===null?'—':fmt(sv,1),u:sv===null?'':'%',L:lv(sv,20,10,1),ref:'參考值 ≥ 10%',calc:'每月結餘 '+fmt(R.surplus)+' 元 ÷ 月收入 '+fmt(inc)+' 元',bar:sv===null?0:Math.max(Math.min(sv/40,1),0),how:'（月收入 − 生活花費 − 貸款月付）÷ 月收入。優良 ≥20%、良好 10 到 20%、起步 <10%。'});
+ T.push({n:'流動比率',v:lq,t:lq===null?'無':(lq>=1000?'999+':fmt(lq,0)),u:lq===null?'流動負債':'%',L:lq===null?0:lv(lq,200,100,1),ref:'參考值 > 100%',calc:lq===null?'沒有貸款，一年內沒有要還的':'現金＋投資 '+fmt(R.liquid)+' 萬 ÷ 一年內要還的貸款 '+fmt(cl,1)+' 萬',bar:lq===null?1:Math.min(lq/200,1),how:'（現金＋投資）÷ 一年內要還的貸款（每月還款 × 12）。沒有貸款記為「無」，算優良。優良 ≥200%、良好 100 到 200%、起步 <100%。'});
+ T.push({n:'財務自由度',v:F.now,t:F.now===null?'—':fmt(F.now,1),u:F.now===null?'':'%',L:lv(F.now,100,50,1),ref:'趨近 100% 為佳',calc:'被動收入 '+fmt(F.pm)+' ÷ 月支出 '+fmt(F.sp)+' 元',bar:F.now===null?0:Math.min(F.now/100,1),how:'每月被動收入（配息、儲蓄險還本金、租金等，不含退休年金）÷ 每月支出（含貸款）。優良 ≥100%、良好 50 到 100%、起步 <50%。退休後含年金的版本見下方「財務自由度」卡。'});
+ return T}
+var SIXC=[['優良','#16a34a'],['良好','#2563eb'],['起步','#ea8a0c']];
+function sixCard(R){var T=sixCalc(R),n=[0,0,0];T.forEach(function(x){n[x.L]++});
+ var h='<div class="card six"><h2>🎯 六大指標</h2><div class="lead">六項：'+(n[0]?'<b style="color:#16a34a">'+n[0]+' 項優良</b>':'')+(n[1]?(n[0]?'、':'')+'<b style="color:#2563eb">'+n[1]+' 項良好</b>':'')+(n[2]?((n[0]||n[1])?'、':'')+'<b style="color:#ea8a0c">'+n[2]+' 項起步</b>':'')+'</div><div class="sixg">';
+ T.forEach(function(x){var C=SIXC[x.L];h+='<div class="sx" style="border-top:8px solid '+C[1]+'"><div class="sh"><span class="sn">'+x.n+'</span><span class="sg6" style="background:'+C[1]+'">'+C[0]+'</span></div><div class="sv" style="color:'+C[1]+'">'+x.t+'<small>'+x.u+'</small></div><div class="sb"><i style="width:'+Math.round(x.bar*100)+'%;background:'+C[1]+'"></i></div><div class="sr">'+x.ref+'</div><div class="sc2">'+x.calc+'</div></div>'});
+ h+='</div>';
+ var bad=T.filter(function(x){return x.L===2}).map(function(x){return x.n}),mid=T.filter(function(x){return x.L===1}).map(function(x){return x.n});
+ var say=!bad.length&&!mid.length?'六項都在好的範圍，基本功很穩。':bad.length?'先顧「'+bad.join('、')+'」這'+(bad.length>1?bad.length+'項':'一項')+'。'+(mid.length?'「'+mid.join('、')+'」再加強一點。':(n[0]?'其他 '+n[0]+' 項沒問題。':'')):'沒有起步項目，「'+mid.join('、')+'」再加強一點就更好。';
+ h+='<div class="sread"><span class="sj">解讀</span>'+say+'</div>';
+ h+='<details class="sdet" open><summary>每項怎麼算、等級怎麼分</summary>'+T.map(function(x){return '<p><b>'+x.n+'</b>：'+x.how+'</p>'}).join('')+'<p class="sf">參考值（≥6 個月、<50%、≤1/3、≥10%、>100%、趨近 100%）沿用舊版 11 月 29 日圖文版。優良／良好／起步的分界線是 fp3d 依參考值自訂的經驗值，不是法規；舊版的分界線無法查證，所以不保證和舊版標籤完全相同。範例客戶為虛構資料。</p></details></div>';
+ return h}
+function freeCard(){var F=freeCalc();
+ function blk(t,sub,v,top,bot,note){var L=freeLv(v);return '<div class="kpi" style="margin-top:10px"><div class="k">'+t+'</div><div class="v" style="color:'+L[0]+'">'+(v===null?'—':fmt(v,1)+'%')+' <span style="font-size:17px">'+L[1]+'</span></div><div class="bar" style="height:18px;margin:6px 0"><i style="width:'+(v===null?0:Math.min(v,100)).toFixed(0)+'%;background:'+L[0]+'"></i></div><div class="d">'+sub+'</div><div class="d" style="margin-top:4px">'+top+' ÷ '+bot+(v===null?'':' ＝ '+fmt(v,1)+'%')+'</div>'+(note?'<div class="d" style="margin-top:4px">'+note+'</div>':'')+'</div>'}
+ var h='<div class="card"><h2>🕊️ 財務自由度</h2><div class="lead">白話：就算不上班，光靠「被動收入」能付掉幾成生活費。100% 就是財務自由。</div>';
+ h+=blk('現在','只算被動收入：配息基金每月配息＋儲蓄險還本金（每年的換算成每月）＋其他被動收入（租金等）。',F.now,'每月被動收入 '+fmt(F.pm)+' 元','每月支出 '+fmt(F.sp)+'（生活＋貸款）元','');
+ h+=blk('退休後','再加上勞保、勞退、其他月領年金（用今天的物價算）。配息、還本與租金等被動收入金額固定，依通膨折成今天的價值。',F.ret,'每月被動收入與年金 '+fmt(F.pen+F.pq)+' 元','退休後每月想花 '+fmt(F.rm)+' 元',F.pen>0?'其中年金 '+fmt(F.pen)+' 元、配息、儲蓄險與其他被動收入 '+fmt(F.pq)+' 元（金額固定，約相當今天的價值）。':'');
+ var rows=[],a=F.now===null?'o':F.now>=50?'g':'o',b=F.ret===null?'o':F.ret>=100?'g':F.ret>=50?'g':'o';
+ rows.push([a,'現在 '+(F.now===null?'—':kc(a,fmt(F.now,1)+'%')),F.now===null?'還沒填每月支出。':'被動收入能付掉每月支出的 '+kc(a,fmt(F.now,1)+'%')+(F.now>=100?'，已經不靠薪水也夠花。':'，其餘還是靠工作收入。')]);
+ rows.push([b,'退休後 '+(F.ret===null?'—':kc(b,fmt(F.ret,1)+'%')),F.ret===null?'還沒填退休後每月想花多少。':'含年金後可以付掉退休生活費的 '+kc(b,fmt(F.ret,1)+'%')+(F.ret>=100?'，每月花費不用動到本金。':'，差的部分要靠自己的資產支應（見上方「退休夠不夠用」）。')]);
+ if(F.ret!==null&&F.ret<100)rows.push(['o',ko('想提高')+' ',kb('增加配息、還本或租金等被動收入')+'、'+kb('把退休後每月想花的錢抓實一點')+'；年金只算已填的勞保勞退，沒填的不會算。']);
+ h+=cmBox('白話說明',rows,F.ret!==null&&F.ret>=100?'結論：退休後的被動收入已能支應生活費。':'結論：被動收入還沒蓋過生活費，差距靠資產與工作收入補。',F.ret!==null&&F.ret>=100?'g':'o','算法：被動收入 ÷ 每月支出。「現在」不含退休年金，「退休後」含。判斷線 50%、100% 是一般經驗值，不是法規。');
+ return h+'</div>'}
 function RETA(){return Math.max(num('ret'),num('age'))}
 function pM(k){return num(k+'_t')==1?num(k+'_v'):0}
 function pL(k){return num(k+'_t')==1?0:num(k+'_v')}
@@ -471,6 +528,7 @@ function drawReport(){
  h+='<div class="rh"><h1>'+nm+' 的財務健檢</h1><p>'+rocToday()+(demo?'　·　目前顯示的是範例資料':'')+'</p></div>';
  // hero
  h+='<div class="card hero"><div class="g">'+gauge(R.score,R.col)+'</div><div class="s"><span class="tag '+R.cls+'">'+R.face+' '+R.level+'</span><div class="say">'+headline(R)+'</div><div class="legend"><span><i style="background:#16a34a"></i>75分以上 良好</span><span><i style="background:#ea8a0c"></i>50–74 留意</span><span><i style="background:#dc2626"></i>50以下 優先改善</span></div></div></div>';
+ h+=sixCard(R);
  h+=gap3d(R);
  h+='<div class="card"><h2>🕳️ 理財缺口總覽</h2><div class="lead">綠色是已準備好的，紅色斜線是還缺的。</div>'+gapChart(R)+'</div>';
  // radar + bars
@@ -485,7 +543,7 @@ function drawReport(){
  h+=kpi('備用金可撐',fmt(R.emMonths,1)+' 個月','建議 6 個月（含貸款還款）',R.emMonths<3?'#dc2626':R.emMonths<6?'#ea8a0c':'#16a34a');
  h+=kpi('貸款負擔',fmt(R.burden*100,0)+'% 月收入','建議不超過 25–30%',R.burden>0.3?'#dc2626':R.burden>0.25?'#ea8a0c':'#16a34a');
  h+='</div><div style="height:14px"></div>';
- h+='<div class="card"><h2>💸 每月的錢都去哪了</h2><div class="lead">每月收入 '+fmt(incT())+' 元'+(passMon()>0?'（工作 '+fmt(num('inc'))+'＋儲蓄險還本金 '+fmt(num('enw')/12)+'＋配息 '+fmt(num('dvm'))+'）':'')+'</div>'+budgetBar(R)+'</div>';
+ h+='<div class="card"><h2>💸 每月的錢都去哪了</h2><div class="lead">每月收入 '+fmt(incT())+' 元'+(passMon()>0?'（工作 '+fmt(num('inc'))+'＋儲蓄險還本金 '+fmt(num('enw')/12)+'＋配息 '+fmt(num('dvm'))+(num('opa')>0?'＋其他被動 '+fmt(num('opa')):'')+'）':'')+'</div>'+budgetBar(R)+'</div>';
  // assets donut
  var parts=[{n:'現金存款',v:num('cash'),c:'#14b8a6'},{n:'投資',v:num('inv'),c:'#3b82f6'},{n:'不動產',v:num('house'),c:'#f59e0b'}];if(num('oas')>0)parts.push({n:'其他資產',v:num('oas'),c:'#8b5cf6'});
  var aTot=0;parts.forEach(function(p){aTot+=p.v});var ratio=aTot>0?R.debt/aTot*100:0;
@@ -508,6 +566,7 @@ function drawReport(){
  h+='<div style="font-size:15px;color:var(--sub);font-weight:700">退休準備達成率</div><div class="bar" style="height:22px"><i style="width:'+ac.toFixed(0)+'%;background:'+colOf(ac)+'"></i></div><div style="display:flex;justify-content:space-between;font-weight:800"><span style="color:'+colOf(ac)+'">'+fmt(R.ach*100,0)+'%</span><span style="color:var(--sub);font-size:15px">需要 '+wan(R.retNeed)+'　預估 '+wan(R.balRet)+'</span></div>';
  h+='<div class="legend" style="margin-top:8px"><span><i style="background:'+(R.depl?'#dc2626':'#0f766e')+'"></i>目前計畫</span>'+(R.series2?'<span><i style="background:#16a34a"></i>多投入 '+fmt(R.extraRound)+' 元/月後</span>':'')+'<span><i style="background:#ea8a0c"></i>退休年齡</span>'+(R.gap?'<span><i style="background:#2563eb"></i>其中現金餘額</span><span><i style="background:#fca5a5"></i>空窗期</span>':'')+'</div><div style="margin-top:6px">'+curve(R)+'</div><div class="note">折線是「可動用的現金與投資」隨年齡的變化（不含自住房屋）。'+(R.depl?'依目前假設，資產約在 <b>'+rocTxt(R.depl)+'（'+R.depl+' 歲）</b>用完。':'依目前假設，資產可以撐到 <b>'+rocTxt(num('life'))+'（'+num('life')+' 歲）</b>。')+(R.retGap>0&&R.extraMon>0?' 想補足缺口，每月要再多投入約 <b>'+fmt(Math.ceil(R.extraMon/1000)*1000)+' 元</b>。':'')+'</div>'+retNote(R)+'</div>';
  }
+ h+=freeCard();
  // protection
  h+=protCard(R);
  // legacy

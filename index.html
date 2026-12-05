@@ -84,6 +84,8 @@ details.adv summary{font-weight:800;color:var(--teal);font-size:17px;padding:6px
 .dgt{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:17px}.dst{font-size:14px;font-weight:800;color:#b45309}
 .dgv{font-size:30px;font-weight:900;color:#0f766e;line-height:1.2}.dgv small{font-size:15px;margin-left:8px;color:#475569;font-weight:800}
 .dgd{font-size:14.5px;color:#475569;line-height:1.5}
+.sfn{font-size:15px;font-weight:900;margin-top:4px;padding:5px 10px;border-radius:10px}.sfb{background:#eff6ff;color:#1e3a8a;border-left:6px solid #2563eb}.sfr{background:#fef2f2;color:#b91c1c;border-left:6px solid #dc2626}
+.sfbox{margin-top:14px;padding:12px;border-radius:14px;background:#f8fafc;border:2px solid #2563eb;break-inside:avoid}.sfh{font-size:19px;font-weight:900;color:#1e3a8a;margin-bottom:6px}.sfl{font-size:17px;font-weight:800;margin:4px 0}.sfl b{color:#1e3a8a;font-size:20px}.sfl small{display:block;font-size:13.5px;color:#475569;font-weight:700}.sfv{margin-top:8px;padding:9px 12px;border-radius:12px;font-size:18px;font-weight:900}.sfok{background:#eff6ff;color:#1e3a8a}.sfno{background:#fef2f2;color:#b91c1c}.sfs{font-size:13.5px;color:#475569;margin-top:6px;font-weight:700}
 .dverd{margin-top:10px;padding:12px;border-radius:14px;border:3px solid;display:flex;gap:12px;align-items:center;break-inside:avoid}.dvt{flex:none;color:#fff;font-size:26px;font-weight:900;border-radius:12px;padding:6px 18px}.dvx{font-size:18px;font-weight:900;line-height:1.5}
 .dtot{margin-top:10px;padding:12px;border-radius:14px;background:#ecfeff;border:2px solid #0891b2;font-size:19px;font-weight:900;color:#0f172a}.dtot b{color:#0f766e;font-size:24px}
 .pvr{background:#fff;border-radius:14px;padding:10px 12px;margin:10px 0;box-shadow:0 3px 0 #cfd9dc,0 6px 12px rgba(15,60,70,.08);break-inside:avoid}
@@ -444,7 +446,7 @@ function adjCard(R){var ops=[];if(R.extraRound>0)ops.push('每月多投入 '+fmt
  h+='<div class="note">三項都沿用「退休夠不夠用」的同一套試算，逐一嘗試到剛好達成（延後最多試 10 年）。本頁只對照退休年齡、退休後花費與每月投入，沒有包含換車、旅遊基金的調整。</div></div>';return h}
 function actList(R){var L=[];
  if(R.emMonths<6)L.push({m:1,t:'把備用金補到 6 個月',d:'目前約 '+fmt(R.emMonths,1)+' 個月，還差 '+wan(R.emGap)+'。可先把每月結餘固定轉入容易取用的存款。'});
- var gp=R.prot.filter(function(p){return p.gap>0.5});if(gp.length)L.push({m:2,t:'補上保障缺口',d:gp.map(function(p){return p.k}).join('、')+' 有缺口，合計約 '+wan(gp.reduce(function(a,p){return a+p.gap},0))+'。建議找專業顧問逐項檢視，先確保基本保障。'});
+ var gp=R.prot.filter(function(p){return p.gap>0.5});if(gp.length)L.push({m:2,t:'補上保障缺口',d:gp.map(function(p){return p.k}).join('、')+' 有缺口，合計約 '+wan(gp.reduce(function(a,p){return a+p.gap},0))+'。建議找專業顧問逐項檢視，先確保基本保障。'+(function(){var F=selfFund(R);return F.has?'若自備，目前閒置資產可補 '+wan(F.S)+(F.U>0.5?'，仍不足 '+wan(F.U):'，可全部補上')+'。':''})()});
  if(R.ach<1)L.push({m:3,t:'補強退休準備',d:(R.depl?'資產約 '+R.depl+' 歲用完。':'目前達成率 '+fmt(R.ach*100,0)+'%。')+'見上方「目標調整對照」，三條路擇一。'});
  if(R.gap)L.push({m:3,t:'備好退休到領年金之間的現金',d:'退休後有 '+R.gap.yrs+' 年沒有退休金，約需 '+wan(R.gap.spend)+'，其中現金先撐 '+wan(R.gap.cash)+'。'});
  if(num('edu')>0&&R.eduMon>0)L.push({m:3,t:'為教育金設一個專用帳戶',d:'每月約存 '+fmt(R.eduMon)+' 元，距離用到還有 '+num('eduy')+' 年。'});
@@ -468,6 +470,16 @@ function asmCard(R){var D0=dreamCalc(R);
 /* ===== 每張卡：主題＋答案 ===== */
 function QA(ic,q,a,st){return '<h2>'+ic+' <span class="qk">主題</span>'+q+'</h2><div class="ans a'+(st||'n')+'"><b>答案</b>'+a+'</div>'}
 function stOf(sc){return sc>=75?'g':sc>=50?'o':'r'}
+
+/* ===== 自備：保障缺口可用閒置資產補多少（不重複計算） ===== */
+function selfFund(R){var cash=num('cash'),inv=num('inv'),em=R.emNeed||0,edu=num('edu')>0?num('edu'):0;
+ var cashFree=Math.max(cash-em,0);
+ var invFree=(R.asm&&R.ach>1)?inv*(1-1/R.ach):0;
+ var pool0=cashFree+invFree,pool=Math.max(pool0-edu,0),left=pool,rows={},G=0,S=0;
+ (R.prot||[]).forEach(function(p){var g=Math.max(p.need-p.priv-p.soc,0);if(g<=0.5)return;var a=Math.min(g,left);left-=a;G+=g;S+=a;rows[p.k]={gap:g,fund:a,rest:g-a}});
+ return {pool:pool,cashFree:cashFree,invFree:invFree,edu:edu,em:em,rows:rows,G:G,S:S,U:G-S,has:G>0.5}}
+function fundTxt(R){var F=selfFund(R);if(!F.has)return '';
+ return F.U<=0.5?'保障不足約 '+wan(F.G)+'，可用閒置資產 '+wan(F.pool)+' 自備補上。':'保障不足約 '+wan(F.G)+'，可用閒置資產自備 '+wan(F.S)+'，仍不足 '+wan(F.U)+'。'}
 function gapAns(R){var rows=gapRows(R).map(function(g){return {n:g.n,gap:Math.max(g.need-g.have,0)}}).filter(function(g){return g.gap>0.5}).sort(function(a,b){return b.gap-a.gap});
  var sum=0;rows.forEach(function(g){sum+=g.gap});return {n:rows.length,sum:sum,top:rows[0]}}
 function freeCard(){var F=freeCalc();
@@ -662,7 +674,7 @@ function sumCard(R){var T=sixCalc(R),n=[0,0,0];T.forEach(function(x){n[x.L]++});
  pts.push([n[2]>=3?'r':n[2]>0?'o':'g','體質','六項檢查中，'+n[0]+' 項優良、'+n[1]+' 項良好、'+n[2]+' 項起步。']);
  pts.push([(R.surplus<0||R.emMonths<3)?'r':(R.emMonths<6||R.saveRate<0.2)?'o':'g','收支與備用金',(R.surplus<0?'每月超支 '+fmt(-R.surplus)+' 元':'每月結餘 '+fmt(R.surplus)+' 元（儲蓄率 '+fmt(R.saveRate*100,0)+'%）')+'，備用金可撐 '+fmt(R.emMonths,1)+' 個月。']);
  pts.push([dr<50?'g':dr<70?'o':'r','負債','負債占資產 '+fmt(dr,1)+'%（參考值低於 50%）。']);
- pts.push([GB.n?'o':'g','各項準備缺口',GB.n?'有 '+GB.n+' 項不足，缺口合計約 '+wan(GB.sum)+'。':'各項目前都已足夠。']);
+ pts.push([GB.n?'o':'g','各項準備缺口',GB.n?'有 '+GB.n+' 項不足，缺口合計約 '+wan(GB.sum)+'。'+fundTxt(R):'各項目前都已足夠。']);
  if(R.asm)pts.push([R.ach>=1?'g':R.ach>=0.7?'o':'r','退休',R.ach>=1?'夠用，達成率 '+fmt(R.ach*100,0)+'%。':'目前不夠，達成率 '+fmt(R.ach*100,0)+'%，缺口約 '+wan(R.retGap)+'。']);
  var h='<div class="card sumpage">'+QA('🧭','整體來看，我的財務狀況如何？下一步怎麼調整？',concl,st0)
  +'<div class="smh">一、現況重點</div>';
@@ -682,7 +694,7 @@ function drawReport(){
  h+=sixCard(R);
  h+=dreamCard(R);
  h+=gap3d(R);
- var GB=gapAns(R);h+='<div class="card">'+QA('🕳️','各項準備，合計還差多少？',GB.n?'有 '+GB.n+' 項不足，缺口合計約 '+wan(GB.sum)+'。':'各項目前都已足夠。',GB.n?'o':'g')+'<div class="lead">綠色是已準備好的，紅色斜線是還缺的。</div>'+gapChart(R)+'</div>';
+ var GB=gapAns(R);h+='<div class="card">'+QA('🕳️','各項準備，合計還差多少？',GB.n?'有 '+GB.n+' 項不足，缺口合計約 '+wan(GB.sum)+'。'+fundTxt(R):'各項目前都已足夠。',GB.n?'o':'g')+'<div class="lead">綠色是已準備好的，紅色斜線是還缺的。</div>'+gapChart(R)+'</div>';
  // radar + bars
  var DS=R.dim.slice().sort(function(a,b){return b.s-a.s});h+='<div class="card">'+QA('📊','五個面向，哪裡強、哪裡弱？','最強是「'+DS[0].k+'」（'+Math.round(DS[0].s)+' 分），最弱是「'+DS[DS.length-1].k+'」（'+Math.round(DS[DS.length-1].s)+' 分）。',stOf(DS[DS.length-1].s))+'<div style="text-align:center">'+dim3d(R.dim)+'</div>';
  R.dim.forEach(function(d){h+='<div class="row"><span class="n">'+d.k+'</span><span class="b"><i style="width:'+Math.round(d.s)+'%;background:'+colOf(d.s)+'"></i></span><span class="x" style="color:'+colOf(d.s)+'">'+Math.round(d.s)+'</span></div>'});
@@ -759,11 +771,12 @@ function gapRows(R){var L=[];
  if(num('edu')>0)L.push({n:'教育金',need:num('edu'),have:0,ic:'🎓'});
  L.push({n:'緊急備用金',need:R.emNeed,have:num('cash'),ic:'🧰'});
  return L}
-function gapChart(R){var h='';gapRows(R).forEach(function(g){var p=g.need>0?clamp(g.have/g.need,0,1):1,gap=Math.max(g.need-g.have,0);
+var SFx=null;function sfBox(R){var F=SFx;if(!F||!F.has)return '';var ok=F.U<=0.5;return '<div class="sfbox"><div class="sfh">保障不足，可以自備嗎？</div><div class="sfl">保障缺口合計 <b>'+wan(F.G)+'</b></div><div class="sfl">可動用的閒置資產 <b>'+wan(F.pool)+'</b><small>現金＋投資，已先扣掉緊急備用金'+(F.edu>0?'、教育金':'')+'；留給退休的投資不算，避免重複使用</small></div><div class="sfv '+(ok?"sfok":"sfno")+'">'+(ok?'可以：閒置資產足夠自備全部保障缺口':'自備 '+wan(F.S)+' 後，仍不足 '+wan(F.U))+'</div><div class="sfs">自備是用自己的錢承擔風險，保費與理賠仍可與專業顧問討論。</div></div>'}
+function gapChart(R){SFx=selfFund(R);var h='';gapRows(R).forEach(function(g){var p=g.need>0?clamp(g.have/g.need,0,1):1,gap=Math.max(g.need-g.have,0);
  h+='<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-weight:800"><span>'+g.ic+' '+g.n+'</span><span style="color:'+(gap>0?'#dc2626':'#16a34a')+'">'+(gap>0?'缺口 '+wan(gap):'已足夠 ✓')+'</span></div>'
  +'<div style="display:flex;height:26px;border-radius:13px;overflow:hidden;background:#fde2e2;margin:5px 0"><div style="width:'+(p*100).toFixed(1)+'%;background:linear-gradient(90deg,#14b8a6,#16a34a)"></div>'+(gap>0?'<div style="flex:1;background:repeating-linear-gradient(45deg,#f87171,#f87171 8px,#fca5a5 8px,#fca5a5 16px)"></div>':'')+'</div>'
- +'<div style="font-size:14px;color:var(--sub)">已有 '+wan(g.have)+'　／　需要 '+wan(g.need)+'（'+fmt(p*100,0)+'%）</div></div>'});
- return h}
+ +'<div style="font-size:14px;color:var(--sub)">已有 '+wan(g.have)+'　／　需要 '+wan(g.need)+'（'+fmt(p*100,0)+'%）</div>'+(function(){var f=SFx&&SFx.rows[g.n];if(!f)return '';return f.rest<=0.5?'<div class="sfn sfb">保障不足 '+wan(f.gap)+'，可用現金／其他資產自備</div>':'<div class="sfn sfb">保障不足 '+wan(f.gap)+'，可自備 '+wan(f.fund)+'</div><div class="sfn sfr">仍不足 '+wan(f.rest)+'</div>'})()+'</div>'});
+ h+=sfBox(R);return h}
 
 function pie3d(segs,fm,nop){fm=fm||function(v){return fmt(v)+' 元'};var W=640,H=290,cx=320,cy=118,rx=128,ry=76,D=30,sum=0;segs.forEach(function(x){sum+=x[1]});if(sum<=0)return '';
  function P(a,dy){return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)+(dy||0)]}
@@ -1067,4 +1080,4 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
 </script>
 </body>
-   </html>
+ </html>

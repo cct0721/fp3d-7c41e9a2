@@ -612,7 +612,7 @@ function curve(R){var s=R.series;if(s.length<2)return '';var W=640,H=268,pl=48,p
  if(R.gap){var gx0=X(clamp(R.gap.from,a0,a1)),gx1=X(clamp(R.gap.to,a0,a1));g+='<rect x="'+gx0.toFixed(1)+'" y="'+pt+'" width="'+(gx1-gx0).toFixed(1)+'" height="'+(H-pt-pb)+'" fill="rgba(220,38,38,.10)"/><text x="'+(gx0+3).toFixed(1)+'" y="'+(pt+34)+'" text-anchor="start" font-size="13" font-weight="800" fill="#b91c1c">空窗期 '+R.gap.yrs+' 年</text>'}
  g+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+(R.depl?'#dc2626':'#0f766e')+'" stroke-width="3.5" stroke-linejoin="round"/>';
  if(R.gap){var cp=[];s.forEach(function(p){if(p.a>=R.gap.from&&p.a<=Math.min(a1,R.gap.to+3))cp.push(X(p.a).toFixed(1)+','+Y(p.c).toFixed(1))});if(cp.length>1)g+='<polyline points="'+cp.join(' ')+'" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="2 5" stroke-linecap="round"/>'}
- for(var i=0;i<=4;i++){var v=mx*i/4,y=Y(v);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#e5eef0"/><text x="'+(pl-6)+'" y="'+(y+5).toFixed(1)+'" text-anchor="end" font-size="13" fill="#5b6785">'+(v>=10000?fmt(v/10000,1)+'億':fmt(v))+'</text>'}
+ for(var i=0;i<=4;i++){var v=mx*i/4,y=Y(v);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#e5eef0"/><text x="'+(pl-6)+'" y="'+(y+5).toFixed(1)+'" text-anchor="end" font-size="13" fill="#5b6785">'+fmt(v)+'</text>'+(i===4?'<text x="'+(W-pr)+'" y="11" text-anchor="end" font-size="12" fill="#5b6785">單位：萬元</text>':'')}
  var ra=clamp(num('ret'),a0,a1);g+='<line x1="'+X(ra).toFixed(1)+'" x2="'+X(ra).toFixed(1)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#ea8a0c" stroke-width="2" stroke-dasharray="6 5"/><text x="'+X(ra).toFixed(1)+'" y="'+(pt+12)+'" text-anchor="'+(ra>(a0+a1)/2?'end':'start')+'" font-size="14" font-weight="800" fill="#ea8a0c"> 退休 民國 '+rocAt(ra)+' 年 </text>';
  if(R.depl){var dx=X(clamp(R.depl,a0,a1));g+='<circle cx="'+dx.toFixed(1)+'" cy="'+Y(0).toFixed(1)+'" r="7" fill="#dc2626"/><text x="'+dx.toFixed(1)+'" y="'+(H-pb-10)+'" text-anchor="end" font-size="14" font-weight="800" fill="#dc2626">約民國 '+rocAt(R.depl)+' 年用完 </text>'}
  var step=Math.max(5,Math.ceil((a1-a0)/6/5)*5);for(var a=Math.ceil(a0/5)*5;a<=a1;a+=step)g+='<text x="'+X(a).toFixed(1)+'" y="'+(H-22)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#1f2a44">'+rocAt(a)+'年</text><text x="'+X(a).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="12" fill="#5b6785">'+a+'歲</text>';
@@ -735,7 +735,7 @@ function retCard(R){var G=retCalc(R);if(!G)return '';var ret=G.ret,life=G.life;
   G.rows.slice(i,i+per).forEach(function(r,j){h+='<div class="gyr gy6'+(j%2?' gyz':'')+(r.dep?' gyd':'')+'"><span class="gya">'+rocAt(r.a)+'<small>'+r.a+' 歲</small></span><span>'+fmt(r.st)+(r.lump>0?'<small class="gyk">一次金+'+fmt(r.lump)+'</small>':'')+'</span><span class="gyb">-'+fmt(r.ex,1)+'</span><span class="gyc">+'+fmt(r.inc,1)+'</span><span class="gyc">+'+fmt(r.g)+'</span><span class="gye">'+(r.short>0&&r.en===0?'0<small class="gyk">缺 '+fmt(r.short,1)+'</small>':fmt(r.en))+'</span></div>'});
   h+='</div>'}
  h+='<div class="gyg"><div class="gyr gy6 gys"><span class="gya">合計<small>'+N+' 年</small></span><span></span><span class="gyb">-'+fmt(G.sE)+'</span><span class="gyc">+'+fmt(G.sI)+'</span><span class="gyc">+'+fmt(G.sG)+'</span><span class="gye">'+fmt(G.end)+'</span></div>'
- +'<div class="gyl">'+life+' 歲年底資產 <b>'+fmt(G.end)+' 萬</b>'+(G.depA!==null?'（已用完）':'')+'</div></div>';
+ +'<div class="gyl">撐到 '+life+' 歲時'+(G.depA!==null?'已用完，剩 ':'還剩 ')+'<b>'+fmt(G.end)+' 萬</b><small style="display:block;font-size:13px;color:#5b6785;font-weight:700">最後一列是 '+(life-1)+' 歲年底，也就是 '+life+' 歲年初。</small></div></div>';
  h+='<div class="note">怎麼算：年底資產＝年初資產＋當年投資增值＋當年退休金等收入－當年生活費；當年投資增值＝年初資產×退休後報酬率 '+fmt(G.r2,1)+'%。生活費每年依通膨率 '+fmt(ecpi(),1)+'% 往上調。數字與上面「退休夠不夠用」的曲線相同。報酬率是您自己填的假設值，實際會上下波動，不保證，也有虧損可能；本頁不指定任何公司或商品。</div></div>';
  return h}
 function drawReport(){
@@ -1035,7 +1035,7 @@ function loanChart(R,L){
  var mx=0;P.forEach(function(p){mx=Math.max(mx,p.asset,p.debt)});if(mx<=0)mx=1;
  function X(t){return pl+t/yrs*(W-pl-pr)}function Y(v){return pt+(1-v/mx)*(H-pt-pb)}
  function line(key,col,dash,w){var pts=P.map(function(p){return X(p.t).toFixed(1)+','+Y(p[key]).toFixed(1)}).join(' ');return '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="'+(w||3.5)+'"'+(dash?' stroke-dasharray="9 6"':'')+' stroke-linejoin="round"/>'}
- var g='';for(var i2=0;i2<=4;i2++){var v=mx*i2/4,y=Y(v);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#e5eef0"/><text x="'+(pl-6)+'" y="'+(y+5).toFixed(1)+'" text-anchor="end" font-size="13" fill="#5b6785">'+(v>=10000?fmt(v/10000,1)+'億':fmt(v))+'</text>'}
+ var g='';for(var i2=0;i2<=4;i2++){var v=mx*i2/4,y=Y(v);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#e5eef0"/><text x="'+(pl-6)+'" y="'+(y+5).toFixed(1)+'" text-anchor="end" font-size="13" fill="#5b6785">'+fmt(v)+'</text>'+(i===4?'<text x="'+(W-pr)+'" y="11" text-anchor="end" font-size="12" fill="#5b6785">單位：萬元</text>':'')}
  var area='M'+X(0).toFixed(1)+','+Y(0).toFixed(1)+' L'+P.map(function(p){return X(p.t).toFixed(1)+','+Y(p.debt).toFixed(1)}).join(' L')+' L'+X(yrs).toFixed(1)+','+Y(0).toFixed(1)+' Z';
  g+='<path d="'+area+'" fill="rgba(220,38,38,.12)"/>'+(S?line('asset','#3b82f6',true,3)+line('net','#16a34a'):'')+line('debt','#dc2626');
  var step=Math.max(1,Math.ceil(yrs/6));for(var t2=0;t2<=yrs;t2+=step)g+='<text x="'+X(t2).toFixed(1)+'" y="'+(H-10)+'" text-anchor="'+(t2+step>yrs?'end':'middle')+'" font-size="13" fill="#5b6785">'+'民國'+(rocNow()+t2)+'年'+'</text>';
@@ -1134,4 +1134,4 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
 </script>
 </body>
- </html>
+  </html>

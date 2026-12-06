@@ -319,13 +319,14 @@ function defaults(){var o={};ALL.forEach(function(x){o[x.id]=x.def});return o}
 function load(){D=defaults();try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.d){for(var k in s.d)D[k]=s.d[k];demo=!!s.demo}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({d:D,demo:demo}))}catch(e){}}
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},2600)}
-var DEF_CPI=1.3,DEF_R1=8.1;
+var DEF_CPI=1.3,DEF_R1=8.1,CASH_RATE=0;/*現金年利率%，現金不放入投資，改這裡*/
 function ecpi(){return has('cpi')?num('cpi'):DEF_CPI}
 function eror1(){return has('ror1')?num('ror1'):DEF_R1}
 function rateNote(){var h='';
  h+='<div>物價上漲率（通膨）：'+(has('cpi')?'你輸入 '+num('cpi')+'%':'<b>未填，使用過去20年官方平均 1.30%</b>（民國95至114年，主計總處消費者物價指數年增率平均）')+'</div>';
  h+='<div>退休前投資年報酬：'+(has('ror1')?'你輸入 '+num('ror1')+'%':'<b>未填，使用過去約30年全球型基金年化報酬約 8.1%</b>（MSCI World 全球股票指數，含股息、未扣費用、美元計價，民國87至114年共28年，查不到完整30年；過去績效不代表未來）')+'</div>';
  h+='<div>退休後投資年報酬：'+(has('ror2')?'你輸入 '+num('ror2')+'%':'<b>未填，退休後報酬率以 0% 計算</b>')+'</div>';
+ h+='<div>現金利率：<b>以 '+CASH_RATE+'% 計</b>（現金不放入投資、不跟市場增值）</div>';
  return h}
 function has(id){var v=D[id];return v!==''&&v!==undefined&&v!==null&&!isNaN(parseFloat(v))}
 function num(id){var v=parseFloat(D[id]);return isNaN(v)?0:v}
@@ -521,14 +522,14 @@ function ageHint(id){var k=id.slice(0,-2),age=num('age'),ret=RETA(),life=Math.ma
  if(k==='lab'&&v<60)h+='<br><b class="o">勞退一般滿 60 歲才能領</b>，請再確認。';
  return h}
 function sim(o){var age=num('age'),ret=o.ret,life=Math.max(num('life'),ret+1),cpi=ecpi()/100,r1=eror1()/100,r2=num('ror2')/100;
- var contrib=o.dca*12/10000,bal=num('cash')+invG(),series=[],depl=null,balRet=null,c=0,v=0;
+ var contrib=o.dca*12/10000,cr=CASH_RATE/100,cashP=num('cash'),invP=invG(),bal=cashP+invP,series=[],depl=null,balRet=null,c=0,v=0;
  var lumps=srcList(ret).filter(function(x){return !x.m&&x.a<life}),gDC=0,gDV=0,cashOut=null,gEnd=o.gapEnd||0,cashAtRet=0;
  for(var a=age;a<=life;a++){
-  if(a===ret){c=Math.min(num('cash'),Math.max(bal,0));v=bal-c}
+  if(a===ret){c=Math.min(cashP,Math.max(bal,0));v=bal-c}
   if(a>=ret)lumps.forEach(function(x){if(x.a===a){var L=num(x.k+'_v');bal+=L;c+=L}});
   if(a===ret)cashAtRet=c;
-  series.push({a:a,v:bal,c:a>=ret?c:Math.min(num('cash'),Math.max(bal,0))});if(a===ret)balRet=bal;
-  if(a<ret){bal=bal*(1+r1)+((a-age)<iyEff(ret)?contrib:0)}else{
+  series.push({a:a,v:bal,c:a>=ret?c:Math.min(cashP,Math.max(bal,0))});if(a===ret)balRet=bal;
+  if(a<ret){cashP=cashP*(1+cr);invP=invP*(1+r1)+((a-age)<iyEff(ret)?contrib:0);bal=cashP+invP}else{
    var sp=Math.max((o.rmon-penAt(a,ret))*12/10000*Math.pow(1+cpi,a-age)-passX(a),0);
    c=c*(1+r2);v=v*(1+r2);var dc=Math.min(c,sp);c-=dc;var dv=sp-dc;v-=dv;bal=c+v;
    if(gEnd&&a<gEnd){gDC+=dc;gDV+=dv}
@@ -964,8 +965,8 @@ function futureCard(R){var age=num('age'),ret=Math.max(num('ret'),age),life=Math
  hs.forEach(function(y){var v=e*Math.pow(1+c,y);h+='<div class="row"><span class="n" style="width:92px">'+y+' 年後'+(y===ry?'<small style="display:block;font-size:14px;color:#ea8a0c">退休時</small>':'')+'<small style="display:block;font-size:14px;color:#5b6785">民國 '+rocAt(age+y)+' 年</small>'+('')+'</span><span class="b" style="height:18px"><i style="width:'+(v/mx*100).toFixed(0)+'%;background:linear-gradient(90deg,#14b8a6,#0f766e)"></i></span><span class="x" style="width:96px">'+fmt(Math.round(v))+' 元</span></div>'});
  h+='<div class="note">灰色是今天的 '+fmt(e)+' 元。你的實際每月生活花費 '+fmt(ex2)+' 元，'+(ry>0?ry+' 年後（民國 '+rocAt(ret)+' 年，退休時）約要 <b>'+fmt(Math.round(ex2*Math.pow(1+c,ry)))+' 元</b>。':'')+'</div>';
  // asset projection
- var A=num('cash')+invG(),FP=Math.min(num('dvp'),num('inv')),dca=num('dca')*12/10000,pts=[],b=A,p=A;
- for(var y=0;y<=Math.max(ry,0);y++){pts.push({y:y,nom:b+FP,real:(b+FP)/Math.pow(1+c,y),prin:p+FP});b=b*(1+r)+dca;p+=dca}
+ var A=num('cash')+invG(),FP=Math.min(num('dvp'),num('inv')),dca=num('dca')*12/10000,cr=CASH_RATE/100,pts=[],bc=num('cash'),b=invG(),p=A;
+ for(var y=0;y<=Math.max(ry,0);y++){pts.push({y:y,nom:bc+b+FP,real:(bc+b+FP)/Math.pow(1+c,y),prin:p+FP});bc=bc*(1+cr);b=b*(1+r)+dca;p+=dca}
  h+='<div style="font-weight:800;font-size:18px;margin:16px 0 4px">② 照現在的存法，未來你會有多少錢？</div>';
  if(pts.length<2){h+='<div class="note">已到退休年齡，這裡不另外推估累積。</div></div>';return h}
  var W=640,H=262,pl=58,pr=14,pt=14,pb=46,my=0;pts.forEach(function(q){my=Math.max(my,q.nom,q.prin)});if(my<=0)my=1;
@@ -980,7 +981,7 @@ function futureCard(R){var age=num('age'),ret=Math.max(num('ret'),age),life=Math
  h+='<div class="legend"><span><i style="background:#0f766e"></i>帳面金額（含投資賺的）</span><span><i style="background:#ea8a0c"></i>扣掉物價上漲後，相當於今天多少</span><span><i style="background:#94a3b8"></i>只有自己存進去的錢（沒賺到）</span></div><svg viewBox="0 0 '+W+' '+H+'" width="100%">'+g+'</svg><div style="font-size:14px;color:var(--sub);text-align:right">單位：萬元</div>';
  h+='<div class="pc">⏳ 時間會改變金額（續）</div>'; h+='<div class="note" style="background:#ecfdf5;font-size:18px;line-height:1.6;color:#064e3b"><b>白話說：</b>你現在有 <b>'+wan(A)+'</b>（現金加投資）。照目前的存法，'+ry+' 年後（民國 '+rocAt(ret)+' 年）'+kg('帳面會變成 '+wan(last.nom))+'。但那時東西也變貴了，實際買得到的東西，'+ko('只相當於今天的 '+wan(last.real))+'。</div>';
  h+='<div class="grid" style="margin-top:8px">'+kpi('你現在有',wan(A),'現金加投資')+kpi(ry+' 年後帳面會有（民國 '+rocAt(ret)+' 年）',wan(last.nom),'還沒扣掉物價上漲','#0f766e')+kpi('相當於今天的',wan(last.real),'東西變貴後，實際買得到的量','#ea8a0c')+kpi('其中投資賺到的',wan(Math.max(last.nom-last.prin,0)),'自己存進去的共 '+wan(last.prin))+'</div>';
- h+='<div class="note"><b>怎麼看這張圖：</b>綠線是帳面上的金額，數字比較大；但未來東西會變貴，所以看橘線，才是「真正買得到多少東西」。這裡把現金和投資當成同一筆錢、用同一個投資報酬率算，實際上現金賺得比較少，所以結果可能偏樂觀。自住房屋和貸款沒有算進去。物價和投資報酬都是假設，實際會變動，投資也可能賠錢，請當作大概的參考。</div></div>';
+ h+='<div class="note"><b>怎麼看這張圖：</b>綠線是帳面上的金額，數字比較大；但未來東西會變貴，所以看橘線，才是「真正買得到多少東西」。這裡現金以 '+CASH_RATE+'% 利率計、不跟投資一起增值，只有投資和每月新投入用投資報酬率推估。自住房屋和貸款沒有算進去。物價和投資報酬都是假設，實際會變動，投資也可能賠錢，請當作大概的參考。</div></div>';
  return h}
 function protCalc(R,years){var T=LAW,soc=num('soc')==1,lbs=num('lbs'),lby=num('lby'),dep=num('dep'),inc=num('inc'),exp=num('exp');
  var age=num('age'),ret=Math.max(num('ret'),age),dyrs=clamp(ret-age,1,T.disCap);

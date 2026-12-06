@@ -994,7 +994,7 @@ function protCalc(R,years){var T=LAW,soc=num('soc')==1,lbs=num('lbs'),lby=num('l
   basis:'假設一次住院：健保自付上限 '+T.copayEvt+' 萬（民國115年）＋單人房差額約 '+fmt(T.ward)+' 元×'+T.stay+' 天＋自費項目約 '+T.selfpay+' 萬（假設）。給付＝日額×'+T.stay+' 天＋實支實付上限。'});
  var cNeed=T.canSelf+inc*T.canMonths/10000;
  P.push({k:'重大傷病',ic:'🎗️',need:cNeed,priv:num('cri')+num('can'),soc:0,
-  basis:'假設：自費治療約 '+T.canSelf+' 萬（較重情境）＋治療期間 '+T.canMonths+' 個月收入減少。給付＝重大疾病一次金＋癌症給付（可能重疊，未重複扣除）。'});
+  basis:'假設：自費治療約 '+T.canSelf+' 萬（較重情境）＋治療期間 '+T.canMonths+' 個月收入減少。已有給付＝你填的「重大疾病一次金」加「癌症給付」，兩筆直接相加。發生哪一種事件才賠哪一種，不一定兩筆都賠；同一張保單請只填一欄，避免重複。實際以保單條款為準。'});
  var dNeed=Math.max(exp*12*dyrs/10000-R.liquid,0);
  P.push({k:'失能（收入中斷）',ic:'♿',need:dNeed,priv:num('dis_l')+num('dis_m')*12*dyrs/10000,soc:soc?disM*12*dyrs/10000:0,
   basis:'假設失能後收入全中斷，要撐到退休前 '+dyrs+' 年，每月家庭支出 '+fmt(exp)+' 元，扣掉可動用資產。'+(soc?'勞保失能年金約每月 '+fmt(Math.round(disM))+' 元，但需達失能等級1至7級且工作能力減損70%以上才能領，屬估計。':'')});
@@ -1135,4 +1135,4 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
 </script>
 </body>
- </html>
+                                                                                                                                                 </html>

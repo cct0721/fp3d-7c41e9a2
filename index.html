@@ -88,8 +88,8 @@ details.adv summary{font-weight:800;color:var(--teal);font-size:17px;padding:6px
 .sfbox{margin-top:14px;padding:12px;border-radius:14px;background:#f8fafc;border:2px solid #2563eb;break-inside:avoid}.sfh{font-size:19px;font-weight:900;color:#1e3a8a;margin-bottom:6px}.sfl{font-size:17px;font-weight:800;margin:4px 0}.sfl b{color:#1e3a8a;font-size:20px}.sfl small{display:block;font-size:13.5px;color:#475569;font-weight:700}.sfv{margin-top:8px;padding:9px 12px;border-radius:12px;font-size:18px;font-weight:900}.sfok{background:#eff6ff;color:#1e3a8a}.sfno{background:#fef2f2;color:#b91c1c}.sfs{font-size:13.5px;color:#475569;margin-top:6px;font-weight:700}
 .gyg{margin-top:8px;break-inside:avoid}.gyr{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr);gap:2px;align-items:center;padding:6px 6px;font-size:14px;font-weight:800;text-align:right;border-radius:8px}.gyr span{white-space:nowrap}.gyz{background:#f1f5f9}.gyh{background:#0f766e;color:#fff;font-size:13px;font-weight:900}.gya{text-align:left!important;color:#0f172a}.gya small{display:block;font-size:11.5px;color:#64748b;font-weight:700}.gyb{color:#1e3a8a}.gyc{color:#15803d}.gye{color:#0f172a;font-weight:900}.gys{background:#ecfdf5;border-top:2px solid #16a34a;margin-top:2px}.gyl{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f0fdf4;border:2px solid #16a34a;font-size:17px;font-weight:900}.gyl b{color:#15803d;font-size:21px}
 @media (max-width:359px){.gyr{font-size:12.5px;padding:5px 3px;gap:1px}.gyh{font-size:11.5px}}
-.gy6{grid-template-columns:minmax(0,.8fr) minmax(0,1.05fr) minmax(0,.95fr) minmax(0,1fr) minmax(0,.95fr) minmax(0,1.05fr);font-size:11.5px}.gy6.gyh{font-size:10.5px}.gyk{display:block;font-size:9px;white-space:nowrap;letter-spacing:-.3px;color:#92400e;font-weight:800}.gyd{background:#fee2e2!important}
-@media (max-width:359px){.gyk{font-size:8px;letter-spacing:-.5px}.gy6{font-size:10.5px}.gy6.gyh{font-size:9.5px}}
+.gy6{grid-template-columns:minmax(0,.8fr) minmax(0,1.05fr) minmax(0,.95fr) minmax(0,1fr) minmax(0,.95fr) minmax(0,1.05fr);font-size:11.5px}.gy6.gyh{font-size:10.5px}.gy8{grid-template-columns:minmax(0,.68fr) minmax(0,.95fr) minmax(0,.85fr) minmax(0,.9fr) minmax(0,.8fr) minmax(0,.95fr) minmax(0,.85fr) minmax(0,1.05fr);font-size:10px}.gy8.gyh{font-size:9px}.gyk{display:block;font-size:9px;white-space:nowrap;letter-spacing:-.3px;color:#92400e;font-weight:800}.gyd{background:#fee2e2!important}
+@media (max-width:359px){.gyk{font-size:8px;letter-spacing:-.5px}.gy6{font-size:10.5px}.gy6.gyh{font-size:9.5px}.gy8{font-size:9px}.gy8.gyh{font-size:8.5px}}
 .gtb{margin-top:8px}.gro{background:#fff;border-radius:14px;padding:9px 11px;margin:7px 0;box-shadow:0 3px 0 #cfd9dc;break-inside:avoid}.grh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px}.grt{font-size:24px;font-weight:900;color:#0f172a}.grb{display:flex;height:18px;border-radius:9px;overflow:hidden;background:#eef3f4;margin:6px 0}.grb i{display:block;height:100%}.grd{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14.5px;font-weight:800}.gk{font-weight:900}.gcmp{margin-top:10px;padding:12px;border-radius:14px;background:#f0fdf4;border:2px solid #16a34a;break-inside:avoid}.gch{font-size:18px;font-weight:900;margin-bottom:4px}.gcl{display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin:3px 0}.gcl b{font-size:22px}.gcv{margin-top:6px;font-size:17px;font-weight:900;color:#15803d}
 .dverd{margin-top:10px;padding:12px;border-radius:14px;border:3px solid;display:flex;gap:12px;align-items:center;break-inside:avoid}.dvt{flex:none;color:#fff;font-size:26px;font-weight:900;border-radius:12px;padding:6px 18px}.dvx{font-size:18px;font-weight:900;line-height:1.5}
 .dtot{margin-top:10px;padding:12px;border-radius:14px;background:#ecfeff;border:2px solid #0891b2;font-size:19px;font-weight:900;color:#0f172a}.dtot b{color:#0f766e;font-size:24px}
@@ -717,7 +717,7 @@ function growthCard(R){var G=growthCalc(R);if(!G)return '';var age=num('age'),re
 
 /* ===== 退休後資產表（逐年） ===== */
 function yiw(x){x=Math.round(x);if(x>=10000){var y=Math.floor(x/10000),r=x-y*10000;return y+'億'+(r>0?fmt(r)+'萬':'')}return fmt(x)+' 萬'}
-function retCalc(R){if(!has('ror2')||!R.series)return null;var age=num('age'),ret=RETA(),life=Math.max(num('life'),ret+1),cpi=ecpi()/100,r2=num('ror2')/100,rmon=num('rmon');
+function retCalc(R){if(!has('ror2')||!R.series)return null;var age=num('age'),ret=RETA(),life=Math.max(num('life'),ret+1),cpi=ecpi()/100,r2=num('ror2')/100,rmon=num('rmon');var FP=Math.min(num('dvp'),num('inv'));
  var by={};R.series.forEach(function(q){by[q.a]=q.v});
  var lp={};srcList(ret).forEach(function(x){if(!x.m&&x.a<life&&x.a>=ret)lp[x.a]=(lp[x.a]||0)+num(x.k+'_v')});
  var rows=[],sI=0,sE=0,sG=0,sP=0,depA=null;
@@ -726,19 +726,19 @@ function retCalc(R){if(!has('ror2')||!R.series)return null;var age=num('age'),re
   if(depA!==null){g=0;pay=0;short=sp}else if(en<=0.0000001){short=Math.max(sp-pool,0);en=0;depA=a+1;}
   var r={a:a,st:st,ex:ex,inc:inc,g:g,en:en,lump:lp[a]||0,short:short,dep:(depA!==null&&(en===0))};
   rows.push(r);sI+=inc;sE+=ex;sG+=g;sP+=pay}
- return {rows:rows,sI:sI,sE:sE,sG:sG,end:rows[rows.length-1].en,start:rows[0].st,life:life,ret:ret,r2:num('ror2'),depA:depA,lumps:Object.keys(lp).reduce(function(t,k){return t+lp[k]},0),series:by[life]}}
+ return {dvp:FP,rows:rows,sI:sI,sE:sE,sG:sG,end:rows[rows.length-1].en,start:rows[0].st,life:life,ret:ret,r2:num('ror2'),depA:depA,lumps:Object.keys(lp).reduce(function(t,k){return t+lp[k]},0),series:by[life]}}
 
 
 function retCard(R){var G=retCalc(R);if(!G)return '';var ret=G.ret,life=G.life;
- var ans=G.depA===null?'資產可以用到 '+life+' 歲（民國 '+rocAt(life)+' 年），到時還剩約 '+yiw(G.end)+'。':'資產約用到 '+(G.depA-1)+' 歲（民國 '+rocAt(G.depA-1)+' 年）就沒了，之後 '+(life-G.depA+1)+' 年要另外想辦法。';
+ var ans=G.depA===null?'資產可以用到 '+life+' 歲（民國 '+rocAt(life)+' 年），到時還剩約 '+yiw(G.end)+'。':'資產約用到 '+(G.depA-1)+' 歲（民國 '+rocAt(G.depA-1)+' 年）就沒了，之後 '+(life-G.depA+1)+' 年要另外想辦法。';if(G.dvp>0){ans+='另有配息基金本金 '+fmt(G.dvp)+' 萬放著收配息，沒有算進上面的提領；含本金共約 '+yiw(G.end+G.dvp)+'。'}
  var h='<div class="card">'+QA('🌅','退休後，資產每年剩多少？',ans,G.depA===null?'g':'r')
- +'<div class="lead">從 '+ret+' 歲退休，逐年列到 '+life+' 歲。單位都是「萬」。「收入」是退休金、年金等（月領金額固定，不隨通膨增加）；收入超過生活費的部分會存回資產；「增值」是投資賺的；生活費已把物價上漲算進去。</div>';
- var hd='<div class="gyr gy6 gyh"><span>年份</span><span>年初</span><span>生活費</span><span>收入</span><span>增值</span><span>年底</span></div>';
+ +'<div class="lead">從 '+ret+' 歲退休，逐年列到 '+life+' 歲。單位都是「萬」。「收入」是退休金、年金等（月領金額固定，不隨通膨增加）；收入超過生活費的部分會存回資產；「增值」是投資賺的；生活費已把物價上漲算進去。'+(G.dvp>0?'「本金」是配息基金本金 '+fmt(G.dvp)+' 萬：放著收配息，不成長、不提領；「含本金」＝年底＋本金。':'')+'</div>';
+ var hd=G.dvp>0?'<div class="gyr gy8 gyh"><span>年份</span><span>年初</span><span>生活費</span><span>收入</span><span>增值</span><span>年底</span><span>本金</span><span>含本金</span></div>':'<div class="gyr gy6 gyh"><span>年份</span><span>年初</span><span>生活費</span><span>收入</span><span>增值</span><span>年底</span></div>';
  var N=G.rows.length,per=10;
  for(var i=0;i<N;i+=per){h+='<div class="gyg">'+hd;
-  G.rows.slice(i,i+per).forEach(function(r,j){h+='<div class="gyr gy6'+(j%2?' gyz':'')+(r.dep?' gyd':'')+'"><span class="gya">'+rocAt(r.a)+'<small>'+r.a+' 歲</small></span><span>'+fmt(r.st)+(r.lump>0?'<small class="gyk">一次金+'+fmt(r.lump)+'</small>':'')+'</span><span class="gyb">-'+fmt(r.ex,1)+'</span><span class="gyc">+'+fmt(r.inc,1)+'</span><span class="gyc">+'+fmt(r.g)+'</span><span class="gye">'+(r.short>0&&r.en===0?'0<small class="gyk">缺 '+fmt(r.short,1)+'</small>':fmt(r.en))+'</span></div>'});
+  G.rows.slice(i,i+per).forEach(function(r,j){h+='<div class="gyr '+(G.dvp>0?'gy8':'gy6')+(j%2?' gyz':'')+(r.dep?' gyd':'')+'"><span class="gya">'+rocAt(r.a)+'<small>'+r.a+' 歲</small></span><span>'+fmt(r.st)+(r.lump>0?'<small class="gyk">一次金+'+fmt(r.lump)+'</small>':'')+'</span><span class="gyb">-'+fmt(r.ex,1)+'</span><span class="gyc">+'+fmt(r.inc,1)+'</span><span class="gyc">+'+fmt(r.g)+'</span><span class="gye">'+(r.short>0&&r.en===0?'0<small class="gyk">缺 '+fmt(r.short,1)+'</small>':fmt(r.en))+'</span>'+(G.dvp>0?'<span style="color:#64748b">'+fmt(G.dvp)+'</span><span class="gye">'+fmt(r.en+G.dvp)+'</span>':'')+'</div>'});
   h+='</div>'}
- h+='<div class="gyg"><div class="gyr gy6 gys"><span class="gya">合計<small>'+N+' 年</small></span><span></span><span class="gyb">-'+fmt(G.sE)+'</span><span class="gyc">+'+fmt(G.sI)+'</span><span class="gyc">+'+fmt(G.sG)+'</span><span class="gye">'+fmt(G.end)+'</span></div>'
+ h+='<div class="gyg"><div class="gyr '+(G.dvp>0?'gy8':'gy6')+' gys"><span class="gya">合計<small>'+N+' 年</small></span><span></span><span class="gyb">-'+fmt(G.sE)+'</span><span class="gyc">+'+fmt(G.sI)+'</span><span class="gyc">+'+fmt(G.sG)+'</span><span class="gye">'+fmt(G.end)+'</span>'+(G.dvp>0?'<span style="color:#64748b">'+fmt(G.dvp)+'</span><span class="gye">'+fmt(G.end+G.dvp)+'</span>':'')+'</div>'
  +'<div class="gyl">撐到 '+life+' 歲時'+(G.depA!==null?'已用完，剩 ':'還剩 ')+'<b>'+yiw(G.end)+'</b><small style="display:block;font-size:13px;color:#5b6785;font-weight:700">最後一列是 '+(life-1)+' 歲年底，也就是 '+life+' 歲年初。</small></div></div>';
  h+='<div class="note">怎麼算：年底資產＝年初資產＋當年投資增值＋當年退休金等收入－當年生活費；當年投資增值＝年初資產×退休後報酬率 '+fmt(G.r2,1)+'%。生活費每年依通膨率 '+fmt(ecpi(),1)+'% 往上調；月領年金金額固定，不隨通膨調整。數字與上面「退休夠不夠用」的曲線相同。報酬率是您自己填的假設值，實際會上下波動，不保證，也有虧損可能；本頁不指定任何公司或商品。</div></div>';
  return h}
@@ -1138,4 +1138,4 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
 </script>
 </body>
-    </html>
+ </html>

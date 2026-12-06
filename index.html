@@ -530,12 +530,12 @@ function sim(o){var age=num('age'),ret=o.ret,life=Math.max(num('life'),ret+1),cp
   if(a===ret)cashAtRet=c;
   series.push({a:a,v:bal,c:a>=ret?c:Math.min(cashP,Math.max(bal,0))});if(a===ret)balRet=bal;
   if(a<ret){cashP=cashP*(1+cr);invP=invP*(1+r1)+((a-age)<iyEff(ret)?contrib:0);bal=cashP+invP}else{
-   var sp=Math.max(o.rmon*12/10000*Math.pow(1+cpi,a-age)-penAt(a,ret)*12/10000-passX(a),0);
+   var sp=o.rmon*12/10000*Math.pow(1+cpi,a-age)-penAt(a,ret)*12/10000-passX(a);
    c=c*(1+r2);v=v*(1+r2);var dc=Math.min(c,sp);c-=dc;var dv=sp-dc;v-=dv;bal=c+v;
    if(gEnd&&a<gEnd){gDC+=dc;gDV+=dv}
    if(cashOut===null&&c<=0.0000001&&sp>0)cashOut=a+1;
    if(bal<=0&&depl===null&&a<life){depl=a+1}if(depl!==null){bal=0;c=0;v=0}}}
- if(balRet===null)balRet=bal;var need=0,cumn=0;for(var a2=ret;a2<life;a2++){cumn+=Math.max(o.rmon*12/10000*Math.pow(1+cpi,a2-age)-penAt(a2,ret)*12/10000-passX(a2),0)/Math.pow(1+r2,a2-ret+1);var pl2=0;lumps.forEach(function(x){if(x.a===a2&&x.a>ret)pl2+=num(x.k+'_v')/Math.pow(1+r2,a2-ret)});cumn-=pl2;if(cumn>need)need=cumn} // 需求=累計折現淨支出最高點：晚到一次金不能補早年短缺，達成率>=100%即資產不提早用完
+ if(balRet===null)balRet=bal;var need=0,cumn=0;for(var a2=ret;a2<life;a2++){cumn+=(o.rmon*12/10000*Math.pow(1+cpi,a2-age)-penAt(a2,ret)*12/10000-passX(a2))/Math.pow(1+r2,a2-ret+1);var pl2=0;lumps.forEach(function(x){if(x.a===a2&&x.a>ret)pl2+=num(x.k+'_v')/Math.pow(1+r2,a2-ret)});cumn-=pl2;if(cumn>need)need=cumn} // 需求=累計折現淨支出最高點：晚到一次金不能補早年短缺，達成率>=100%即資產不提早用完
  need=Math.max(need,0);
  return {series:series,depl:depl,balRet:balRet,need:need,ach:need>0?balRet/need:1,gDC:gDC,gDV:gDV,cashOut:cashOut,cashAtRet:cashAtRet}}
 function calc(){
@@ -721,7 +721,7 @@ function retCalc(R){if(!has('ror2')||!R.series)return null;var age=num('age'),re
  var by={};R.series.forEach(function(q){by[q.a]=q.v});
  var lp={};srcList(ret).forEach(function(x){if(!x.m&&x.a<life&&x.a>=ret)lp[x.a]=(lp[x.a]||0)+num(x.k+'_v')});
  var rows=[],sI=0,sE=0,sG=0,sP=0,depA=null;
- for(var a=ret;a<life;a++){var st=by[a],f=Math.pow(1+cpi,a-age),ex=rmon*12/10000*f,inc=Math.min(penAt(a,ret)*12/10000+passX(a),ex),sp=Math.max(rmon*12/10000*f-penAt(a,ret)*12/10000-passX(a),0);
+ for(var a=ret;a<life;a++){var st=by[a],f=Math.pow(1+cpi,a-age),ex=rmon*12/10000*f,inc=penAt(a,ret)*12/10000+passX(a),sp=rmon*12/10000*f-inc;
   var g=st*r2,pool=st+g,pay=Math.min(sp,Math.max(pool,0)),en=depA!==null?0:pool-sp,short=0;
   if(depA!==null){g=0;pay=0;short=sp}else if(en<=0.0000001){short=Math.max(sp-pool,0);en=0;depA=a+1;}
   var r={a:a,st:st,ex:ex,inc:inc,g:g,en:en,lump:lp[a]||0,short:short,dep:(depA!==null&&(en===0))};
@@ -732,7 +732,7 @@ function retCalc(R){if(!has('ror2')||!R.series)return null;var age=num('age'),re
 function retCard(R){var G=retCalc(R);if(!G)return '';var ret=G.ret,life=G.life;
  var ans=G.depA===null?'資產可以用到 '+life+' 歲（民國 '+rocAt(life)+' 年），到時還剩約 '+yiw(G.end)+'。':'資產約用到 '+(G.depA-1)+' 歲（民國 '+rocAt(G.depA-1)+' 年）就沒了，之後 '+(life-G.depA+1)+' 年要另外想辦法。';
  var h='<div class="card">'+QA('🌅','退休後，資產每年剩多少？',ans,G.depA===null?'g':'r')
- +'<div class="lead">從 '+ret+' 歲退休，逐年列到 '+life+' 歲。單位都是「萬」。「收入」是退休金、年金等（月領金額固定，不隨通膨增加）；「增值」是投資賺的；生活費已把物價上漲算進去。</div>';
+ +'<div class="lead">從 '+ret+' 歲退休，逐年列到 '+life+' 歲。單位都是「萬」。「收入」是退休金、年金等（月領金額固定，不隨通膨增加）；收入超過生活費的部分會存回資產；「增值」是投資賺的；生活費已把物價上漲算進去。</div>';
  var hd='<div class="gyr gy6 gyh"><span>年份</span><span>年初</span><span>生活費</span><span>收入</span><span>增值</span><span>年底</span></div>';
  var N=G.rows.length,per=10;
  for(var i=0;i<N;i+=per){h+='<div class="gyg">'+hd;
@@ -1138,4 +1138,4 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
 </script>
 </body>
-   </html>
+    </html>

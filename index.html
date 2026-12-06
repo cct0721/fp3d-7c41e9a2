@@ -291,10 +291,10 @@ var STEPS=[
   {id:'rmon',l:'退休後每月想花',u:'元',s:5000,min:0,max:1000000,def:65000,h:'用今天的物價來算。'},
   {id:'h_pen',type:'hdr',l:'🏦 退休金來源（各自選月領或一次領）'},
   {id:'bli_t',type:'chip',on:'月領年金',off:'一次領',l:'勞保老年給付：領取方式',def:1,h:'勞保局網站可試算：年金＝平均月投保薪資×年資×1.55%（或0.775%＋3,000元，擇優）；一次金＝平均月投保薪資×給付月數。'},
-  {id:'bli_v',l:'勞保老年給付金額',u:function(){return num('bli_t')==1?'元／月':'萬（一次）'},s:function(){return num('bli_t')==1?1000:10},min:0,max:function(){return num('bli_t')==1?200000:2000},def:12000,h:'沒有勞保就填 0。月領填每月金額，一次領填總額。'},
+  {id:'bli_v',l:'勞保老年給付金額',u:function(){return num('bli_t')==1?'元／月':'萬（一次）'},s:function(){return num('bli_t')==1?1000:10},min:0,max:function(){return num('bli_t')==1?200000:2000},def:12000,h:'沒有勞保就填 0。月領填每月金額，一次領填總額。月領金額固定，不隨通膨增加。'},
   {id:'bli_a',ageOf:1,int:1,l:'勞保：幾歲開始領（一次領＝幾歲領取）',u:'歲',s:1,min:0,max:110,def:'',blank:1,ph:'留空＝退休即領',h:'留空＝退休時就開始領（和以前的算法一樣）。填了才會把「退休到領取」之間的收入算 0，缺口先從現金提領。'},
   {id:'lab_t',type:'chip',on:'月領年金',off:'一次領',l:'勞退（新制個人專戶）：領取方式',def:1,h:'年滿60歲且提繳年資滿15年，可選月退或一次領；未滿15年只能一次領。'},
-  {id:'lab_v',l:'勞退可領金額',u:function(){return num('lab_t')==1?'元／月':'萬（一次）'},s:function(){return num('lab_t')==1?1000:10},min:0,max:function(){return num('lab_t')==1?200000:3000},def:10000,h:'可到勞保局 e 化服務試算專戶金額。月領填首期每月金額，一次領填總額。'},
+  {id:'lab_v',l:'勞退可領金額',u:function(){return num('lab_t')==1?'元／月':'萬（一次）'},s:function(){return num('lab_t')==1?1000:10},min:0,max:function(){return num('lab_t')==1?200000:3000},def:10000,h:'可到勞保局 e 化服務試算專戶金額。月領填首期每月金額，一次領填總額。月領金額固定，不隨通膨增加。'},
   {id:'lab_a',ageOf:1,int:1,l:'勞退：幾歲開始領（一次領＝幾歲領取）',u:'歲',s:1,min:0,max:110,def:'',blank:1,ph:'留空＝退休即領',h:'年齡必須是 0 到 110 的整數；到領取年齡之前，這筆收入算 0。'},
   {id:'oth_t',type:'chip',on:'月領年金',off:'一次領',l:'其他退休金（公教、軍警、國民年金、自訂）',def:1,h:'公教、軍警等有自己的退休制度，請依通知書或試算填入；沒有就填 0。'},
   {id:'oth_v',l:'其他退休金金額',u:function(){return num('oth_t')==1?'元／月':'萬（一次）'},s:function(){return num('oth_t')==1?1000:10},min:0,max:function(){return num('oth_t')==1?300000:5000},def:0},
@@ -530,12 +530,12 @@ function sim(o){var age=num('age'),ret=o.ret,life=Math.max(num('life'),ret+1),cp
   if(a===ret)cashAtRet=c;
   series.push({a:a,v:bal,c:a>=ret?c:Math.min(cashP,Math.max(bal,0))});if(a===ret)balRet=bal;
   if(a<ret){cashP=cashP*(1+cr);invP=invP*(1+r1)+((a-age)<iyEff(ret)?contrib:0);bal=cashP+invP}else{
-   var sp=Math.max((o.rmon-penAt(a,ret))*12/10000*Math.pow(1+cpi,a-age)-passX(a),0);
+   var sp=Math.max(o.rmon*12/10000*Math.pow(1+cpi,a-age)-penAt(a,ret)*12/10000-passX(a),0);
    c=c*(1+r2);v=v*(1+r2);var dc=Math.min(c,sp);c-=dc;var dv=sp-dc;v-=dv;bal=c+v;
    if(gEnd&&a<gEnd){gDC+=dc;gDV+=dv}
    if(cashOut===null&&c<=0.0000001&&sp>0)cashOut=a+1;
    if(bal<=0&&depl===null&&a<life){depl=a+1}if(depl!==null){bal=0;c=0;v=0}}}
- if(balRet===null)balRet=bal;var need=0,cumn=0;for(var a2=ret;a2<life;a2++){cumn+=Math.max((o.rmon-penAt(a2,ret))*12/10000*Math.pow(1+cpi,a2-age)-passX(a2),0)/Math.pow(1+r2,a2-ret+1);var pl2=0;lumps.forEach(function(x){if(x.a===a2&&x.a>ret)pl2+=num(x.k+'_v')/Math.pow(1+r2,a2-ret)});cumn-=pl2;if(cumn>need)need=cumn} // 需求=累計折現淨支出最高點：晚到一次金不能補早年短缺，達成率>=100%即資產不提早用完
+ if(balRet===null)balRet=bal;var need=0,cumn=0;for(var a2=ret;a2<life;a2++){cumn+=Math.max(o.rmon*12/10000*Math.pow(1+cpi,a2-age)-penAt(a2,ret)*12/10000-passX(a2),0)/Math.pow(1+r2,a2-ret+1);var pl2=0;lumps.forEach(function(x){if(x.a===a2&&x.a>ret)pl2+=num(x.k+'_v')/Math.pow(1+r2,a2-ret)});cumn-=pl2;if(cumn>need)need=cumn} // 需求=累計折現淨支出最高點：晚到一次金不能補早年短缺，達成率>=100%即資產不提早用完
  need=Math.max(need,0);
  return {series:series,depl:depl,balRet:balRet,need:need,ach:need>0?balRet/need:1,gDC:gDC,gDV:gDV,cashOut:cashOut,cashAtRet:cashAtRet}}
 function calc(){
@@ -721,7 +721,7 @@ function retCalc(R){if(!has('ror2')||!R.series)return null;var age=num('age'),re
  var by={};R.series.forEach(function(q){by[q.a]=q.v});
  var lp={};srcList(ret).forEach(function(x){if(!x.m&&x.a<life&&x.a>=ret)lp[x.a]=(lp[x.a]||0)+num(x.k+'_v')});
  var rows=[],sI=0,sE=0,sG=0,sP=0,depA=null;
- for(var a=ret;a<life;a++){var st=by[a],f=Math.pow(1+cpi,a-age),ex=rmon*12/10000*f,inc=Math.min(penAt(a,ret)*12/10000*f+passX(a),ex),sp=Math.max((rmon-penAt(a,ret))*12/10000*f-passX(a),0);
+ for(var a=ret;a<life;a++){var st=by[a],f=Math.pow(1+cpi,a-age),ex=rmon*12/10000*f,inc=Math.min(penAt(a,ret)*12/10000+passX(a),ex),sp=Math.max(rmon*12/10000*f-penAt(a,ret)*12/10000-passX(a),0);
   var g=st*r2,pool=st+g,pay=Math.min(sp,Math.max(pool,0)),en=depA!==null?0:pool-sp,short=0;
   if(depA!==null){g=0;pay=0;short=sp}else if(en<=0.0000001){short=Math.max(sp-pool,0);en=0;depA=a+1;}
   var r={a:a,st:st,ex:ex,inc:inc,g:g,en:en,lump:lp[a]||0,short:short,dep:(depA!==null&&(en===0))};
@@ -730,7 +730,7 @@ function retCalc(R){if(!has('ror2')||!R.series)return null;var age=num('age'),re
 function retCard(R){var G=retCalc(R);if(!G)return '';var ret=G.ret,life=G.life;
  var ans=G.depA===null?'資產可以用到 '+life+' 歲（民國 '+rocAt(life)+' 年），到時還剩約 '+yiw(G.end)+'。':'資產約用到 '+(G.depA-1)+' 歲（民國 '+rocAt(G.depA-1)+' 年）就沒了，之後 '+(life-G.depA+1)+' 年要另外想辦法。';
  var h='<div class="card">'+QA('🌅','退休後，資產每年剩多少？',ans,G.depA===null?'g':'r')
- +'<div class="lead">從 '+ret+' 歲退休，逐年列到 '+life+' 歲。單位都是「萬」。「收入」是退休金、年金等；「增值」是投資賺的；生活費已把物價上漲算進去。</div>';
+ +'<div class="lead">從 '+ret+' 歲退休，逐年列到 '+life+' 歲。單位都是「萬」。「收入」是退休金、年金等（月領金額固定，不隨通膨增加）；「增值」是投資賺的；生活費已把物價上漲算進去。</div>';
  var hd='<div class="gyr gy6 gyh"><span>年份</span><span>年初</span><span>生活費</span><span>收入</span><span>增值</span><span>年底</span></div>';
  var N=G.rows.length,per=10;
  for(var i=0;i<N;i+=per){h+='<div class="gyg">'+hd;
@@ -738,7 +738,7 @@ function retCard(R){var G=retCalc(R);if(!G)return '';var ret=G.ret,life=G.life;
   h+='</div>'}
  h+='<div class="gyg"><div class="gyr gy6 gys"><span class="gya">合計<small>'+N+' 年</small></span><span></span><span class="gyb">-'+fmt(G.sE)+'</span><span class="gyc">+'+fmt(G.sI)+'</span><span class="gyc">+'+fmt(G.sG)+'</span><span class="gye">'+fmt(G.end)+'</span></div>'
  +'<div class="gyl">撐到 '+life+' 歲時'+(G.depA!==null?'已用完，剩 ':'還剩 ')+'<b>'+yiw(G.end)+'</b><small style="display:block;font-size:13px;color:#5b6785;font-weight:700">最後一列是 '+(life-1)+' 歲年底，也就是 '+life+' 歲年初。</small></div></div>';
- h+='<div class="note">怎麼算：年底資產＝年初資產＋當年投資增值＋當年退休金等收入－當年生活費；當年投資增值＝年初資產×退休後報酬率 '+fmt(G.r2,1)+'%。生活費每年依通膨率 '+fmt(ecpi(),1)+'% 往上調。數字與上面「退休夠不夠用」的曲線相同。報酬率是您自己填的假設值，實際會上下波動，不保證，也有虧損可能；本頁不指定任何公司或商品。</div></div>';
+ h+='<div class="note">怎麼算：年底資產＝年初資產＋當年投資增值＋當年退休金等收入－當年生活費；當年投資增值＝年初資產×退休後報酬率 '+fmt(G.r2,1)+'%。生活費每年依通膨率 '+fmt(ecpi(),1)+'% 往上調；月領年金金額固定，不隨通膨調整。數字與上面「退休夠不夠用」的曲線相同。報酬率是您自己填的假設值，實際會上下波動，不保證，也有虧損可能；本頁不指定任何公司或商品。</div></div>';
  return h}
 function drawReport(){
  var R=calc(),h='';var nm=D.name?esc(D.name):'您';
@@ -1136,4 +1136,4 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
 </script>
 </body>
-  </html>
+   </html>

@@ -811,7 +811,7 @@ function headline(R){var w=R.dim.slice().sort(function(a,b){return a.s-b.s})[0],
  return '最強的是「'+b.k+'」，最需要加強的是「'+w.k+'」。'}
 function actions(R){var L=[];
  var m={
-  '備用金':['先把備用金補到 6 個月','目前約 '+fmt(R.emMonths,1)+' 個月。可先把每月結餘固定轉入活存或貨幣型帳戶，目標約 '+wan(Math.max((num('exp')+num('pay'))*6/10000-num('cash'),0))+'。'],
+  '備用金':['先把備用金補到 6 個月','目前約 '+fmt(R.emMonths,1)+' 個月。'+(function(v){return v<0.5?'已達成目標，維持目前做法即可。':'可先把每月結餘固定轉入活存或貨幣型帳戶，目標約 '+wan(v)+'。'})(Math.max((num('exp')+num('pay'))*6/10000-num('cash'),0))],
   '儲蓄力':['把每月結餘拉到收入的 20%','目前結餘 '+fmt(R.surplus)+' 元。先檢視固定支出，發薪日先轉出儲蓄再花費。'],
   '負債':['降低負債壓力','貸款占月收入 '+fmt(R.burden*100,0)+'%。可評估高利率貸款優先還、或與銀行協商利率。'],
   '保障':['補上有缺口的保障類型',R.prot.filter(function(p){return p.gap>0.5}).map(function(p){return p.k}).join('、')+(R.prot.some(function(p){return p.gap>0.5})?' 有缺口。':'各類保障目前夠用。')+'建議找專業顧問依需求逐項檢視，先確保基本保障。'],
@@ -830,7 +830,7 @@ var SFx=null;function sfBox(R){var F=SFx;if(!F||!F.has)return '';var ok=F.U<=0.5
 function gapChart(R){SFx=selfFund(R);var h='';gapRows(R).forEach(function(g){var p=g.need>0?clamp(g.have/g.need,0,1):1,gap=Math.max(g.need-g.have,0);
  h+='<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-weight:800"><span>'+g.ic+' '+g.n+'</span><span style="color:'+(gap>0?'#dc2626':'#16a34a')+'">'+(gap>0?'缺口 '+wan(gap):'已足夠 ✓')+'</span></div>'
  +'<div style="display:flex;height:26px;border-radius:13px;overflow:hidden;background:#fde2e2;margin:5px 0"><div style="width:'+(p*100).toFixed(1)+'%;background:linear-gradient(90deg,#14b8a6,#16a34a)"></div>'+(gap>0?'<div style="flex:1;background:repeating-linear-gradient(45deg,#f87171,#f87171 8px,#fca5a5 8px,#fca5a5 16px)"></div>':'')+'</div>'
- +'<div style="font-size:14px;color:var(--sub)">已有 '+wan(g.have)+'　／　需要 '+wan(g.need)+'（'+fmt(p*100,0)+'%）</div>'+(function(){var f=SFx&&SFx.rows[g.n];if(!f)return '';return f.rest<=0.5?'<div class="sfn sfb">保障不足 '+wan(f.gap)+'，可用現金／其他資產自備</div>':'<div class="sfn sfb">保障不足 '+wan(f.gap)+'，可自備 '+wan(f.fund)+'</div><div class="sfn sfr">仍不足 '+wan(f.rest)+'</div>'})()+'</div>'});
+ +'<div style="font-size:14px;color:var(--sub)">已有 '+wan(g.have)+'　／　'+(Math.round(g.need)===0?'已達成目標':'需要 '+wan(g.need)+'（'+fmt(p*100,0)+'%）')+'</div>'+(function(){var f=SFx&&SFx.rows[g.n];if(!f)return '';return f.rest<=0.5?'<div class="sfn sfb">保障不足 '+wan(f.gap)+'，可用現金／其他資產自備</div>':'<div class="sfn sfb">保障不足 '+wan(f.gap)+'，可自備 '+wan(f.fund)+'</div><div class="sfn sfr">仍不足 '+wan(f.rest)+'</div>'})()+'</div>'});
  h+=sfBox(R);return h}
 
 function pie3d(segs,fm,nop){fm=fm||function(v){return fmt(v)+' 元'};var W=640,H=290,cx=320,cy=118,rx=128,ry=76,D=30,sum=0;segs.forEach(function(x){sum+=x[1]});if(sum<=0)return '';
@@ -1013,7 +1013,7 @@ function protCard(R){var P=R.prot,mx=1;
   +'<div style="position:relative;height:28px;border-radius:14px;background:#eef3f4;overflow:hidden;margin:6px 0"><div style="display:flex;height:100%;width:'+w(Math.max(tot,0))+'"><div style="width:'+(tot>0?(p.soc/tot*100):0).toFixed(1)+'%;background:#3b82f6"></div><div style="flex:1;background:linear-gradient(90deg,#14b8a6,#0f766e)"></div></div>'
   +(p.gap>0.5?'<div style="position:absolute;top:0;left:'+w(tot)+';width:calc('+w(p.need)+' - '+w(tot)+');height:100%;background:repeating-linear-gradient(45deg,#f87171,#f87171 6px,#fecaca 6px,#fecaca 12px)"></div>':'')
   +'<div style="position:absolute;top:0;left:'+w(p.need)+';width:3px;height:100%;background:#1f2a44"></div></div>'
-  +'<div style="font-size:15px;color:var(--sub);font-weight:700">需要 '+wan(p.need)+'　已有 '+wan(tot)+'（社保 '+wan(p.soc)+'＋保單 '+wan(p.priv)+'）　達成 '+fmt(pct,0)+'%</div>'
+  +'<div style="font-size:15px;color:var(--sub);font-weight:700">'+(Math.round(p.need)===0?'已達成目標':'需要 '+wan(p.need))+'　已有 '+wan(tot)+'（社保 '+wan(p.soc)+'＋保單 '+wan(p.priv)+'）　達成 '+fmt(pct,0)+'%</div>'
   +'<div style="font-size:14px;color:#64748b;margin-top:2px">'+p.basis+'</div></div>'});
  h+='<div style="font-size:13px;color:var(--sub);margin-top:4px">深色細線＝需求位置；每一列各自放大，只比較同一列。單位：萬元（住院醫療為每次住院）。</div>';
  h+='<div class="pc">🛡️ 保障缺口檢查（續）</div>'; h+='<div class="note"><b>資料來源與假設：</b><br>'
@@ -1135,4 +1135,4 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
 </script>
 </body>
-                                                                                                                                                 </html>
+         </html>

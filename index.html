@@ -309,7 +309,7 @@ var STEPS=[
   adv:[
   {id:'cpi',l:'預估每年通膨率',u:'%',s:.5,min:0,max:8,def:'',blank:1,ph:'自動 1.3',h:'可自己輸入。留空時自動帶入過去20年官方平均 1.30%（民國95至114年，主計總處）。參考：央行說中長期 2% 左右可接受，民國114年實際 1.66%。'},
   {id:'ror1',l:'退休前投資年報酬率',u:'%',s:.5,min:0,max:12,def:'',blank:1,ph:'自動 8.1',h:'可自己輸入。留空時自動帶入過去約30年全球股票指數年化約 8.1%（美元計價、未扣費用）。過去績效不代表未來，也可能虧損；保守規劃可自行調低。'},
-  {id:'ror2',l:'退休後投資年報酬率',u:'%',s:.5,min:0,max:10,def:3,blank:1,ph:'例如 2 到 4',h:'請自己輸入。留空時，退休後報酬率以 0% 計算（不是預設好的數字）。退休後配置通常較穩健，報酬多半調得比退休前低，參考約 2 至 4%。'},
+  {id:'ror2',l:'退休後投資年報酬率',u:'%',s:.5,min:0,max:10,def:5,blank:1,ph:'例如 3 到 5',h:'請自己輸入。留空時，退休後報酬率以 0% 計算（不是預設好的數字）。預設 5% 參考美國 30 年期公債殖利率（2026 年 12 月約 5%，資料：FRED；美元名目殖利率，不是保證報酬），可依客戶狀況調整。'},
   {id:'ex',l:'想試算的「今天」每月金額',u:'元',s:5000,min:0,max:1000000,def:50000,h:'例如今天每月 5 萬元的生活水準，未來要多少才買得到同樣的東西。'}]}
 ];
 var ALL=[];STEPS.forEach(function(s){s.f.concat(s.adv||[]).forEach(function(x){ALL.push(x)})});
@@ -727,6 +727,8 @@ function retCalc(R){if(!has('ror2')||!R.series)return null;var age=num('age'),re
   var r={a:a,st:st,ex:ex,inc:inc,g:g,en:en,lump:lp[a]||0,short:short,dep:(depA!==null&&(en===0))};
   rows.push(r);sI+=inc;sE+=ex;sG+=g;sP+=pay}
  return {rows:rows,sI:sI,sE:sE,sG:sG,end:rows[rows.length-1].en,start:rows[0].st,life:life,ret:ret,r2:num('ror2'),depA:depA,lumps:Object.keys(lp).reduce(function(t,k){return t+lp[k]},0),series:by[life]}}
+
+
 function retCard(R){var G=retCalc(R);if(!G)return '';var ret=G.ret,life=G.life;
  var ans=G.depA===null?'資產可以用到 '+life+' 歲（民國 '+rocAt(life)+' 年），到時還剩約 '+yiw(G.end)+'。':'資產約用到 '+(G.depA-1)+' 歲（民國 '+rocAt(G.depA-1)+' 年）就沒了，之後 '+(life-G.depA+1)+' 年要另外想辦法。';
  var h='<div class="card">'+QA('🌅','退休後，資產每年剩多少？',ans,G.depA===null?'g':'r')

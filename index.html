@@ -216,11 +216,30 @@ body{background:radial-gradient(1200px 600px at 50% -10%,#e0f7f4 0,#f2f6f7 60%)}
  .tabs,.tools,.mini,.toast,#fill,.top,#report button{display:none!important}
 }
 
-.ahint{margin-top:6px;padding:8px 12px;border-radius:10px;background:#eef6ff;color:#1e3a8a;font-weight:700;font-size:15px;line-height:1.5}.ahint b.w{color:#b91c1c}.ahint b.o{color:#b45309}</style>
+.ahint{margin-top:6px;padding:8px 12px;border-radius:10px;background:#eef6ff;color:#1e3a8a;font-weight:700;font-size:15px;line-height:1.5}.ahint b.w{color:#b91c1c}.ahint b.o{color:#b45309}
+/* 2026-12-09 導覽升級：固定目錄＋回頂端（不動內容與計算） */
+.tabs{position:sticky;top:0;z-index:60;background:#f2f6f7;padding:6px 0}
+.navOv{display:none;position:fixed;inset:0;z-index:5000;background:#f1f5f9;padding:16px 14px calc(20px + env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch}
+.navOv.open{display:block}
+.navbox{max-width:640px;margin:0 auto}
+.navh{font-size:25px;font-weight:900;color:#0f172a;margin:52px 4px 4px}
+.navp{font-size:16px;color:#64748b;margin:0 4px 14px}
+.navg{font-size:18px;font-weight:900;color:#0f766e;margin:14px 0 6px;border-left:6px solid #14b8a6;padding-left:10px}
+.navr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid #dbe4e6;border-radius:16px;padding:16px 14px;margin:0 0 10px;font-size:19px;font-weight:800;color:#1f2a44;line-height:1.35;cursor:pointer;font-family:inherit}
+.navr:active{background:#e6f7f5}
+.navn{flex:0 0 auto;min-width:42px;height:42px;border-radius:50%;background:#0f766e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900}
+#navClose{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;background:#e5484d;color:#fff;border:none;border-radius:14px;font-size:20px;font-weight:900;padding:14px 22px;z-index:5001;font-family:inherit}
+.fab{display:none;position:fixed;right:14px;z-index:4000;border-radius:50%;width:68px;height:68px;font-size:16px;font-weight:900;line-height:1.25;font-family:inherit;box-shadow:0 4px 14px rgba(15,23,42,.25);border:2px solid #fff;cursor:pointer}
+#navTocBtn{bottom:calc(98px + env(safe-area-inset-bottom));background:#0f766e;color:#fff}
+#navTopBtn{bottom:calc(18px + env(safe-area-inset-bottom));background:#1f2a44;color:#fff}
+body.navmode #navTocBtn{display:block}
+body.navmode #navTopBtn.show{display:block}
+@media print{.navOv,.fab{display:none!important}}
+</style>
 <script>document.documentElement.classList.add('glk');setTimeout(function(){if(!window.__gateLoaded)document.documentElement.classList.remove('glk')},2500)</script><style>.glk body{visibility:hidden}</style><script src="gate.js?v=2"></script></head>
 <body>
 <div class="wrap">
- <div class="top"><div><h1>財務健檢儀表板</h1><small>3D 版 · 一步一步填，結果立體看懂</small></div><span class="badge" id="demoBadge">範例資料</span></div>
+ <div class="top"><div><h1>財務健檢儀表板</h1><small>3D 版 v2 · 一步一步填，結果立體看懂　（2026-12-09 導覽升級）</small></div><span class="badge" id="demoBadge">範例資料</span></div>
  <div class="sigline">CFP 理財規劃顧問 Peter 專屬報告</div>
  <div class="tabs noprint"><button class="tab on" id="tabFill" onclick="show('fill')">① 填資料</button><button class="tab" id="tabRes" onclick="show('res')">② 看結果</button></div>
 
@@ -1136,6 +1155,54 @@ function saveImg(){var el=document.getElementById('report');toast('產生圖片�
  },'image/png')}).catch(function(){toast('產生圖片失敗，請改用「列印 / 存成 PDF」')})}
 
 load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
+</script>
+
+<div class="navOv noprint" id="navOverlay"><div class="navbox"><button id="navClose" onclick="closeNavToc()">✕ 關閉目錄</button><div class="navh">📑 目錄</div><div class="navp">點一條，直接跳到那一段，不用一直滑</div><div id="navList"></div></div></div>
+<button class="fab noprint" id="navTocBtn" onclick="openNavToc()">📑<br>目錄</button>
+<button class="fab noprint" id="navTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">回<br>頂端</button>
+<script>
+(function(){
+  function navTitle(c,i){
+    var h2=c.querySelector('h2');
+    if(h2){var cl=h2.cloneNode(true);var qq=cl.querySelector('.qk');if(qq)qq.remove();var t=cl.textContent.replace(/\s+/g,' ').trim();if(t)return t}
+    var ns=c.querySelectorAll('*');
+    for(var k=0;k<ns.length;k++){if(ns[k].children.length===0){var t2=ns[k].textContent.trim();
+      if(/[\u4e00-\u9fff]/.test(t2)&&!/^[\d.,%\s萬億~～-]+$/.test(t2))return t2.slice(0,30)}}
+    return '第 '+(i+1)+' 張';
+  }
+  function navRow(n,tab,i,c){
+    return '<button class="navr" onclick="navGo(\''+tab+'\','+i+')"><span class="navn">'+n+'</span><span>'+navTitle(c,i)+'</span></button>';
+  }
+  window.openNavToc=function(){
+    if(window.drawReport&&!document.querySelector('#res .card'))drawReport();
+    if(window.drawMacro&&!document.querySelector('#macro .card'))drawMacro();
+    var res=document.querySelectorAll('#res .card'),mac=document.querySelectorAll('#macro .card');
+    var h='',n=0,i;
+    if(!res.length&&!mac.length){h='<div style="color:#475569;font-size:17px;padding:10px 4px">還沒有結果：請先在「填資料」填好，再按「看結果」。</div>'}
+    if(res.length){h+='<div class="navg">看結果</div>';for(i=0;i<res.length;i++){n++;h+=navRow(n,'res',i,res[i])}}
+    if(mac.length){h+='<div class="navg">總經</div>';for(i=0;i<mac.length;i++){n++;h+=navRow(n,'macro',i,mac[i])}}
+    document.getElementById('navList').innerHTML=h;
+    document.getElementById('navOverlay').classList.add('open');
+  };
+  window.closeNavToc=function(){document.getElementById('navOverlay').classList.remove('open')};
+  window.navGo=function(tab,i){
+    closeNavToc();show(tab);
+    setTimeout(function(){
+      var c=document.querySelectorAll((tab==='macro'?'#macro':'#res')+' .card')[i];
+      if(!c)return;
+      var y=c.getBoundingClientRect().top+window.pageYOffset-70;
+      window.scrollTo({top:y,behavior:'smooth'});
+      c.style.outline='3px solid #f59e0b';c.style.outlineOffset='-3px';
+      setTimeout(function(){c.style.outline='none'},1600);
+    },80);
+  };
+  var _show=window.show;
+  window.show=function(w){_show(w);document.body.classList.toggle('navmode',w==='res'||w==='macro');};
+  window.addEventListener('scroll',function(){
+    var b=document.getElementById('navTopBtn');
+    if(b)b.classList.toggle('show',window.pageYOffset>600);
+  },{passive:true});
+})();
 </script>
 </body>
  </html>
